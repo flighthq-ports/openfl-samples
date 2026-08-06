@@ -33,7 +33,7 @@ function updateVelocity(velocity: number, acceleration: number, max: number): nu
 const image = await loadImageResourceFromUrl('images/openfl_icon_large.png');
 const texture = createTexture({ source: image, sampler: createAnisotropicSampler(16) });
 const scene = createScene3D();
-const material = createUnlitMaterial({ baseColor: 0xffffffff, baseColorMap: texture });
+const material = createUnlitMaterial({ alphaMode: 'blend', baseColor: 0xffffffff, baseColorMap: texture });
 material.doubleSided = true;
 const mesh = createMesh(createQuadMeshGeometry(0.6, 0.6), [material]);
 mesh.position.z = 1;
