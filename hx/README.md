@@ -145,6 +145,9 @@ property compiles to a getter with no reflectable field behind it, so the read y
 viewport collapses to 0×0 and the projection goes NaN — every draw is silently discarded while the
 background clear still paints, which looks like a working app that renders nothing.
 
+For what upstream would need to change so these stop being ports-with-workarounds and become
+parallel duplicates of `ts/`, see [UPSTREAM.md](UPSTREAM.md).
+
 ## Coverage
 
 `ts/` leads; a sample exists in this tree or it does not.
