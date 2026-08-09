@@ -13,7 +13,6 @@
 // host in flight-hx, so this sample is expected to fail there. Left unstubbed on purpose.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

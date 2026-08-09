@@ -6,7 +6,6 @@
 // set through Lime's own window.cursor instead.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

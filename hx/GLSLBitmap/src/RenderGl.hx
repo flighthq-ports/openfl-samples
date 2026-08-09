@@ -4,7 +4,6 @@
 // has no canvas or DOM equivalent. ts/ has no render.canvas.ts or render.dom.ts here either.
 package;
 
-import LimeCanvas.GlCanvas;
 import flighthq.effectsGl.GlCustomShaderEffect.applyCustomShaderEffectToGl;
 import flighthq.effectsGl.GlCustomShaderEffect.registerGlCustomShaderSource;
 import flighthq.sdk.Sdk.*;
@@ -19,7 +18,7 @@ class RenderGl {
 
   public static function init(window:Window):Void {
     scale = window.scale;
-    state = createGlRenderState(new GlCanvas(window), {
+    state = createGlRenderState(flighthq.hostLime.GlSurface.createGlSurface(window), {
       pixelRatio: scale,
       sceneGraphSyncPolicy: 'requiresInvalidation',
       backgroundColor: 0xffffffff,

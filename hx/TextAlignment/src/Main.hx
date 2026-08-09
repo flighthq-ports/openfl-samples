@@ -6,7 +6,6 @@
 // the TextFormats ask for, so getFont() below still returns a name the layout resolves.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

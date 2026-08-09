@@ -5,7 +5,6 @@
 // boundary ts/ hits, which is why hello-triangle has no render.dom.ts or render.canvas.ts there.
 package;
 
-import LimeCanvas.GlCanvas;
 import flighthq.sdk.Sdk.*;
 import flighthq.types.Camera3D;
 import flighthq.types.Node3D;
@@ -20,7 +19,7 @@ class RenderGl {
 
   public static function init(window:Window):Void {
     scale = window.scale;
-    state = createGlRenderState(new GlCanvas(window), {
+    state = createGlRenderState(flighthq.hostLime.GlSurface.createGlSurface(window), {
       backgroundColor: 0xffffffff,
       contextAttributes: {alpha: false, depth: true, preserveDrawingBuffer: false},
       pixelRatio: scale,

@@ -1,7 +1,6 @@
 // ts/src/CompareBitmapData: render.webgl.ts.
 package;
 
-import LimeCanvas.GlCanvas;
 import flighthq.sdk.Sdk.*;
 import flighthq.types.DisplayObject;
 import lime.ui.Window;
@@ -12,7 +11,7 @@ class RenderGl {
 
   public static function init(window:Window):Void {
     scale = window.scale;
-    state = createGlRenderState(new GlCanvas(window), {
+    state = createGlRenderState(flighthq.hostLime.GlSurface.createGlSurface(window), {
       pixelRatio: scale,
       sceneGraphSyncPolicy: 'requiresInvalidation',
       backgroundColor: 0x808080ff,

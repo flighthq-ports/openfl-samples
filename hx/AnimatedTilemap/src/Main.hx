@@ -4,7 +4,6 @@
 // frame delta, each swapping its sprite's texture to the current atlas region.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

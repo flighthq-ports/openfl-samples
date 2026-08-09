@@ -5,7 +5,6 @@
 // the same rate-based step ts/ uses, so it covers the same ground per second on any refresh rate.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

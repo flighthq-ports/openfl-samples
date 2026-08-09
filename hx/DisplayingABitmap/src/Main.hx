@@ -11,7 +11,6 @@
 // The scene is built in onPreloadComplete rather than onWindowCreate. Lime loads assets
 // asynchronously on html5 and only guarantees them once preloading finishes; onWindowCreate runs
 // before that, so reading the image there works on neko (synchronous loads) and throws in a browser.
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

@@ -7,7 +7,6 @@
 // setNodeWidth/Height layout maths — is unchanged.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

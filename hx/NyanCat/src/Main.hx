@@ -4,7 +4,6 @@
 // decompressor, createScene2DFromSwf, and driving the MovieClip from the frame delta — is unchanged.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

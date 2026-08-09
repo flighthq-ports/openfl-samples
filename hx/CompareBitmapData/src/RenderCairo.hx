@@ -4,7 +4,6 @@
 // because cairo-specific entry points are being commissioned upstream.
 package;
 
-import LimeCanvas.CairoCanvas;
 import flighthq.sdk.Sdk.*;
 import flighthq.types.DisplayObject;
 import lime.ui.Window;
@@ -16,7 +15,7 @@ class RenderCairo {
   public static function init(window:Window):Void {
     #if (lime && !js && lime_cairo)
     scale = window.scale;
-    state = createCanvasRenderState(new CairoCanvas(window), {
+    state = createCanvasRenderState(flighthq.scene2dCairo.CairoSurface.createCairoSurface(window), {
       pixelRatio: scale,
       sceneGraphSyncPolicy: 'requiresInvalidation',
       backgroundColor: 0x808080ff,

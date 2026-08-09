@@ -5,7 +5,6 @@
 // is the same Flight surface ts/ uses.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

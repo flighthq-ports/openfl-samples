@@ -5,7 +5,6 @@
 // (synchronous loads) and comes back null in a browser.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

@@ -5,7 +5,6 @@
 // with no Flight surface behind them, so the bunny count goes to the window title instead.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

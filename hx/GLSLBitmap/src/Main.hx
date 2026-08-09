@@ -4,7 +4,6 @@
 // which is what the WebGL2/OpenGL contexts Lime hands out expect.
 package;
 
-import LimeCanvas.LimeAssets;
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
 import flighthq.sdk.Sdk.*;

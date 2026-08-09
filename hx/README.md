@@ -22,7 +22,7 @@ hx/
     src/RenderCanvas.hx        ...of render.canvas.ts
     src/RenderDom.hx           ...of render.dom.ts
     src/RenderCairo.hx         Lime's native software context
-    src/LimeCanvas.hx          Lime->Flight surface adapters and asset loader
+    src/LimeAssets.hx          the asset loader (see below)
 ```
 
 One Lime project per sample, mirroring `ts/src/<sample>/`. Directory names are PascalCase because
@@ -137,13 +137,15 @@ exists to catch exactly this, because `build.sh` cannot.
 on neko. Lime already decodes PNG and TTF on every target, so assets are declared in `project.xml`,
 read through `lime.utils.Assets`, and handed to Flight as raw RGBA bytes via `createBitmap` +
 `createImageResourceFromBitmap` — the same path flight-hx's own examples use. That is what
-`LimeAssets` in `src/LimeCanvas.hx` wraps; every Flight call site downstream is unchanged.
+`LimeAssets` in `src/LimeAssets.hx` wraps; every Flight call site downstream is unchanged.
 
-**`GlCanvas.width` / `.height` must be plain fields, not properties.** Flight's GL renderer reads
-them reflectively to build the viewport and the pixel→clip projection. A Haxe `(get, never)`
-property compiles to a getter with no reflectable field behind it, so the read yields null, the
-viewport collapses to 0×0 and the projection goes NaN — every draw is silently discarded while the
-background clear still paints, which looks like a working app that renders nothing.
+**The window adapters are upstream's now.** `flighthq.hostLime.GlSurface.createGlSurface(window)`
+and `flighthq.scene2dCairo.CairoSurface.createCairoSurface(window)` replace the hand-written
+`GlCanvas` / `CairoCanvas` this tree used to carry in 26 copies. Worth knowing why they exist:
+Flight reads `width`/`height` off the surface reflectively, so they must be plain fields — a Haxe
+`(get, never)` property compiles to a getter with no reflectable field behind it, the viewport
+collapses to 0×0, the projection goes NaN, and every draw is silently discarded while the background
+clear still paints. That trap is upstream's to carry now rather than ours to re-derive.
 
 For what upstream would need to change so these stop being ports-with-workarounds and become
 parallel duplicates of `ts/`, see [UPSTREAM.md](UPSTREAM.md).
