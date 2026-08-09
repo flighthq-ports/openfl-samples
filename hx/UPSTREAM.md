@@ -1,158 +1,169 @@
-# What flight-hx needs for these ports to be parallel duplication
+# flight-hx wishlist
 
-Measured against flight-hx `3ff56be`, with all 26 samples ported. 16 run clean on neko; 9 fault; 1
-(`PlayingVideo`) neither faults nor proves anything.
+Written from porting all 26 `ts/` samples to Haxe/Lime. Measured against flight-hx `868fc2e`, where
+16 of 26 build on neko.
 
-The goal this list is written against: a Haxe sample should read as the same program as its
-`ts/src/<sample>/app.ts`, statement for statement, differing only where Lime genuinely owns something
-the browser owns on the other side (the window, the frame). Everything below is a place where it
-currently has to do something *else*.
+The runtime evidence cited below (`Invalid call`, the SWF empty scene, `Unsupported operation`,
+`isSafeInteger`) was gathered at `3ff56be`, the last commit where our neko binaries ran. At `868fc2e`
+they no longer load — our builds stop emitting `lime.ndll` beside the `.n`, so every binary dies with
+`module.c(560) : Stack check failed for function scope`. That is a packaging problem on our side, not
+an upstream one: flight-hx's own `examples/shapes` still emits its `lime.ndll` and still loads.
 
-Ordered by how much parallelism each one buys back.
+The goal every item is written against: a Haxe sample should read as the same program as its
+`ts/src/<sample>/app.ts`, differing only where Lime genuinely owns something the browser owns — the
+window, the frame, input. Anything else it has to do differently is a gap.
 
-## Already delivered — thank you
-
-- **Named Cairo entry points.** `flighthq.scene2dCairo` gives `createCairoRenderState`,
-  `createCairoSurface`, `getCairoRenderStateTextureResolvers`. `RenderCairo.hx` was written to
-  anticipate exactly this shape.
-- **Promoted surface adapters.** `createGlSurface(window)` / `createCairoSurface(window)` mean each
-  sample no longer carries its own ~80-line window adapter. Deleting our copies is queued.
+Two kinds of ask here, deliberately separated: **bugs**, where something is inconsistent or broken;
+and **host surface**, where nothing is broken but the sample has to reach outside the published API
+to get its job done.
 
 ---
 
-## 1. Runtime gaps that stop a sample dead
+## Already landed — worth saying
 
-These are not style issues; the sample cannot run at all, so parallelism is moot until they land.
-Each was reached by writing the ordinary Flight call and nothing else.
+- **Named Cairo entry points** (`flighthq.scene2dCairo`): `createCairoRenderState`,
+  `createCairoSurface`, `getCairoRenderStateTextureResolvers`.
+- **Promoted surface adapters**: `createGlSurface` / `createCairoSurface`. These let us delete a
+  hand-written window adapter that had been copied into all 26 projects — including the reflective
+  `width`/`height` trap, which is now yours to carry rather than ours to re-derive.
+- **`LimeCursor`** (`createLimeCursorBackend`): the cursor abstraction two samples needed.
+- **The typing work.** Across `generated/`: `:Dynamic` 34,292 → 5,227 (−85%), `_Runtime.field`
+  18,343 → 10,227 (−44%). Typed option structures (`CreateTextureOptions`) remove a `cast` we had at
+  16 call sites.
+- **`constrain generic any arguments`**, which fixed `defaultGlShapeCommands` not satisfying
+  `registerGlShapeCommands`. That is the exemplar for section A below.
 
-| # | needed | evidence |
-| --- | --- | --- |
-| 1.1 | `Number.isSafeInteger` in `_Runtime`'s number namespace | `SimpleBox2D`: `_Runtime.callProperty: { isNaN, parseInt, isFinite, isInteger, parseFloat } has no method isSafeInteger` |
-| 1.2 | An `AudioContext` the runtime can construct off-browser, or a host-neutral audio entry point | `PlayingSound`, `PiratePig`: `cannot construct a JavaScript global that has no portable implementation on this target` |
-| 1.3 | SWF parsing that produces a populated scene on native | `NyanCat` (`createScene2DFromSwf` → root with no children) and `UsingSwfAssets` (`createScene2DSymbolFromSwf` → `findNodeByName` finds none of its named children). Both decode **without raising**, which is the harder half of the bug |
-| 1.4 | `QuadBatch` on a non-browser target | `Bunnymark`: `Unsupported operation` around `createQuadBatch` / `resizeQuadBatch` / `data.transforms` |
-| 1.5 | Scene3D draw path | `HelloTriangle` and `Stage3DCamera`: `Invalid call` |
-| 1.6 | Bitmap ops | `UsingBitmapData`: `Invalid field access : width` |
+---
 
-**A free reproducer for 1.5.** `Stage3DCamera` and `Stage3DMipmap` have identical `Main.hx` apart
-from one line — which texture they load. `openfl_icon_large.png` (256×256) faults 5/5;
-`checkers.png` (512×512) is clean 5/5. Both power-of-two, same `createAnisotropicSampler(16)`, same
-`createUnlitMaterial`, same `drawGlScene3D`. Swap the asset and the fault should follow it.
+## A. Bugs — the generated surface contradicting itself
 
-## 2. Host bindings whose absence forces a different program
+These are the cheapest and highest-value: an exported value that does not satisfy an exported type,
+or canonical usage the types reject. Each blocks samples that are otherwise complete.
 
-This is the largest source of divergence. Each one makes the Haxe sample structurally unlike its
-TypeScript twin, not just differently spelled.
+### A1. `physics2DMouseJointSolver` does not satisfy `Physics2DJointSolver`
 
-### 2.1 Asset loading — affects 15 of 26 samples
+It has `clearAccumulatedImpulses`; the type wants `scaleAccumulatedImpulses`. Its siblings
+(`physics2DPrismaticJointSolver`, `…Revolute…`, `…Wheel…`) all have the latter. The compiler even
+suggests the swap.
 
-`loadImageResourceFromUrl` and `loadFontFromUrl` drive `new Image()`, `img.decode()` and the FontFace
-API through the JS global, so neither exists on neko. Every asset-using sample instead carries a
-`LimeAssets` shim that reads through `lime.utils.Assets` and rebuilds an `ImageResource` from raw
-RGBA via `createBitmap` + `createImageResourceFromBitmap`.
+You already work around it internally —
+`generated/flighthq/physics2d/RegisterBuiltInPhysics2DJointSolvers.hx:32` passes
+`(cast physics2DMouseJointSolver)`. A sample cannot, and should not have to.
+
+**Blocks:** `SimpleBox2D`.
+
+### A2. Tween property bags reject canonical usage
 
 ```haxe
-// what the sample must write
-final image = LimeAssets.image('images/openfl_icon_large.png');
-// what parallel duplication looks like
-final image = await loadImageResourceFromUrl('images/openfl_icon_large.png');
+createTween(manager, circle, duration, {x: targetX, y: targetY}, {ease: easeOutQuadratic});
+// { y : Float, x : Float } has extra field y
 ```
 
-**Needed:** a host-neutral resource loader — either these functions backed by a registrable host, or
-a `flighthq.hostLime` loader the same way `GlSurface` was promoted.
+`circle` is a `Shape`, which has `x` and `y`. This is the exact call `ts/` makes. `NumericProps<T>`
+appears to be resolving to something narrower than "the numeric fields of `T`".
 
-### 2.2 Preload ordering — affects 19 of 26 samples
+**Blocks:** `ActuateExample`, `AddingAnimation` — and would hit any sample tweening position, alpha
+or scale, which is most of them.
 
-`ts/` uses top-level `await` before building the scene. Lime preloads asynchronously and only
-guarantees assets at `onPreloadComplete`, so every asset-using sample splits its construction in two:
-render state in `onWindowCreate`, scene in `onPreloadComplete`. Reading an asset in `onWindowCreate`
-works on neko (synchronous loads) and returns null in a browser — it cost us a false pass.
+## B. Bugs — runtime
 
-**Needed:** this is arguably Lime's shape, not flight-hx's. But if 2.1 lands as a Flight-side loader
-that returns a promise the samples can `await`-equivalent on, the split disappears with it.
+All reached by writing the ordinary Flight call and nothing else. No stubs, no workarounds.
 
-### 2.3 Audio and video hosts
+| # | fault | sample | note |
+| --- | --- | --- | --- |
+| B1 | `Invalid call` | `HelloTriangle`, `Stage3DCamera` | see the reproducer below |
+| B2 | SWF decodes without raising, yields an empty scene | `NyanCat` (`createScene2DFromSwf` → root with no children), `UsingSwfAssets` (`createScene2DSymbolFromSwf` → `findNodeByName` finds none of its named children) | two entry points, two files, same symptom |
+| B3 | `Unsupported operation` | `Bunnymark` | `createQuadBatch` / `resizeQuadBatch` / `data.transforms` |
+| B4 | `Invalid field access : width` | `UsingBitmapData` | in the bitmap ops |
+| B5 | `Number.isSafeInteger` missing from the runtime's number namespace | `SimpleBox2D` | the shim has `isNaN`/`parseInt`/`isFinite`/`isInteger`/`parseFloat` |
 
-`PlayingSound` and `PiratePig` need `AudioContext`; `PlayingVideo` needs the `<video>` element behind
-`loadVideoResourceFromUrl` / `createVideoTexture`. All three are wired to the real API and left
-unstubbed. See 1.2.
+**A one-variable reproducer for B1.** `Stage3DCamera` and `Stage3DMipmap` have identical `Main.hx`
+apart from which texture they load — `openfl_icon_large.png` (256×256) versus `checkers.png`
+(512×512), both power-of-two. Same `createAnisotropicSampler(16)`, same `createUnlitMaterial`, same
+`drawGlScene3D`. The 256×256 one faults on every run; the 512×512 one is clean on every run.
+Swapping the asset should move the fault.
 
-### 2.4 Text measurement
+`Invalid call` has become the single dominant runtime failure — one fix there may clear four samples.
 
-`TextMetrics` needs a `TextMeasureFunction`. `ts/` builds one from an offscreen 2D canvas
-(`measureCtx.font = computeTextFormatFontString(fmt)` then `measureText(t).width`). Nothing portable
-replaces that, so the port ships **a flat half-em placeholder** — layout runs, but the metric numbers
-the sample exists to display are fabricated.
+## C. Host surface — so a sample inherits a consistent API
 
-**Needed:** a shaped-advance measure function off the resolved face (what `textshaperCanvas` does in
-a browser), reachable without a canvas.
+Nothing here is broken. These are places where the published API stops short and the sample has to
+reach past it, which is what makes a Haxe sample structurally unlike its TypeScript twin.
 
-### 2.5 Compositing from a bitmap source
+`GlSurface`, `CairoSurface` and `LimeCursor` are the pattern to follow: a named `create*` in
+`hostLime`, returning the type the Flight entry point already expects.
 
-`UsingBitmapData`'s "drawn" tile goes through `document.createElement('canvas')` → `getContext('2d')`
-→ `drawImage` → `createBitmapFromCanvas`, because there is no Flight entry point that composites with
-alpha and a scale from a bitmap source. The port keeps that call rather than stubbing it.
+### C1. Host entry points for the globals that were removed — now urgent
 
-### 2.6 Window lifecycle and cursor
+`_Runtime.globalValue` is gone. That is the right direction, but it was the only way to reach
+`AudioContext` and `document`, so four samples went from *failing at runtime* to *impossible to
+write*:
 
-`createApplicationWindow` + `attachWindowResize(win, document.documentElement)` +
-`attachWindowVisibility` bind to DOM elements (`UsingSwfAssets`, `PiratePig`), and `tile.ts` sets
-`cursorElement.style.cursor` on hover. Ports substitute Lime's `onWindowResize` / `onWindowActivate`
-and pass a `setCursor` callback backed by `window.cursor`.
+| needed | for |
+| --- | --- |
+| audio host (`AudioContext` behind `loadAudioResourceFromUrls` / `playAudioResource`) | `PlayingSound`, `PiratePig` |
+| video host (the `<video>` element behind `loadVideoResourceFromUrl` / `createVideoTexture`) | `PlayingVideo` |
+| composite-from-bitmap with alpha and scale, so a sample never needs a 2D canvas | `UsingBitmapData` |
 
-**Needed:** host-neutral window-event attachment and a cursor abstraction — or an explicit statement
-that these are host concerns and the divergence is expected.
+### C2. Host-neutral resource loading — the last shim in this tree
 
-## 3. API-surface friction
+`loadImageResourceFromUrl` and `loadFontFromUrl` drive `new Image()` and the FontFace API through
+the JS global. Every asset-using sample therefore carries `LimeAssets`, which reads through
+`lime.utils.Assets` and rebuilds an `ImageResource` from raw RGBA.
 
-Small individually; together they are why a Haxe sample never quite reads like its twin.
+41 files use it. It is now the **only** locally-authored shim left in the tree — everything else is
+either a real port or your entry points. One `hostLime` loader retires it.
 
-### 3.1 Samples must reach into `flighthq._internal`
+It would also close a structural difference: `ts/` builds its scene after a top-level `await`, while
+19 of 26 Haxe samples split construction across `onWindowCreate` and `onPreloadComplete`.
 
-56 call sites across the tree touch `flighthq._internal.*` — a namespace whose name says not to.
+### C3. A portable `TextMeasureFunction`
 
-| reached | why | wanted |
-| --- | --- | --- |
-| `_internal.backend.NativeCanvas2dContext.registerFont` | registering a bundled face (3 samples) | a public font-registration entry point |
-| `_internal._Float32Array` / `_UInt16Array` / `_UInt8Array` | mesh geometry and SWF bytes | public typed-array aliases |
-| `_internal._Runtime.globalValue` / `construct` / `callProperty` | reaching `AudioContext`, `document` | resolved by 1.2 / 2.5 |
+`ts/` builds one from an offscreen 2D canvas. Nothing portable replaces it, so `TextMetrics` ships a
+**flat half-em placeholder** — the layout runs, and the metric numbers the sample exists to display
+are fabricated. A shaped advance off the resolved face would make it a real sample.
 
-### 3.2 Option structures need `cast`
+### C4. Public escapes for things we reach into `_internal` for
 
-16 sites read `createTexture(cast {dimension: '2d', source: image})` where `ts/` writes
-`createTexture({ source: image })`. The options parameter is `Dynamic`, so a plain structure will not
-unify. Typed options structures would remove both the `cast` and the redundant `dimension`.
+56 call sites across this tree touch `flighthq._internal.*`, a namespace whose name says not to:
 
-### 3.3 Byte input
+| reached | wanted |
+| --- | --- |
+| `_internal.backend.NativeCanvas2dContext.registerFont` | a public font-registration entry point (3 samples) |
+| `_internal._Float32Array` / `_UInt16Array` / `_UInt8Array` | public typed-array aliases; mesh geometry and SWF bytes both need them |
+| `_internal._Runtime.globalValue` / `construct` | resolved by C1 |
+| `_internal._Union2<RenderEffect, Adjustment>` | a public alias; `GLSLBitmap` has to name it to type its effect list |
 
-`createScene2DFromSwf` takes `_UInt8Array`, so both SWF samples copy `haxe.io.Bytes` element by
-element first. Accepting `haxe.io.Bytes` directly would delete that loop.
+### C5. `stepApplicationLoop` should honour the fixed timestep
 
-### 3.4 Module paths
+It emits only `onUpdate` and `onRender`. The accumulator lives inside `startApplicationLoop`'s own
+rAF tick, so `app.onFixedUpdate` **never fires** when the loop is driven from a host frame.
+`SimpleBox2D` hand-rolls the accumulator as a result.
 
-`VertexAttributeLayout` is a sub-type of `flighthq.types.MeshGeometry` rather than its own module, so
-the import is not guessable from the name. Minor, but it cost a build cycle to find.
+This one is quietly dangerous: the faithful transcription compiles clean and silently never steps
+the physics. Honouring `fixedTimeStep` / `maxUpdatesPerFrame` here makes the host-driven loop a
+drop-in for the self-driven one.
 
-## 4. Loop semantics
+### C6. Smaller consistency items
 
-`stepApplicationLoop` emits **only** `onUpdate` and `onRender`. The fixed-timestep accumulator lives
-inside `startApplicationLoop`'s own rAF tick, so `app.onFixedUpdate` **never fires** when the loop is
-driven from a host frame. `SimpleBox2D` therefore hand-rolls the accumulator — clamp to 250 ms, spend
-in whole 1/30 s steps, cap at 8 and drop the backlog.
+- **`createGlSurface` / `createCairoSurface` are not in the `Sdk` facade.** Zero hits in
+  `generated/flighthq/sdk/Sdk.hx`, so call sites name the packages in full while everything else
+  comes from `import flighthq.sdk.Sdk.*`.
+- **SWF entry points take `_UInt8Array`.** Both SWF samples copy `haxe.io.Bytes` element by element
+  first. Accepting `haxe.io.Bytes` deletes that loop.
+- **`VertexAttributeLayout` is a sub-type of `flighthq.types.MeshGeometry`**, so the import is not
+  guessable from the name.
+- **Window lifecycle.** `createApplicationWindow` + `attachWindowResize(win, document.documentElement)`
+  + `attachWindowVisibility` bind to DOM elements. `LimeCursor` set the precedent for what the
+  host-neutral version looks like.
 
-This one is quietly dangerous: the faithful transcription compiles clean and silently never steps the
-physics.
+## D. What should stay different
 
-**Needed:** `stepApplicationLoop` should honour `fixedTimeStep` / `maxUpdatesPerFrame` and emit
-`onFixedUpdate`, so a host-driven loop is a drop-in for the self-driven one.
+Not everything should collapse, and this list should not be read as "make Lime disappear":
 
-## 5. What would remain divergent, and should
-
-Not everything should collapse. These are honest host differences:
-
-- **Backend selection.** `ts/` picks one at build time (`render.ts` re-exports one module); Lime
-  reports what it created, so `Main.hx` switches on `window.context.type`. That is Lime's model.
-- **The frame.** `requestAnimationFrame` versus Lime's `update`/`render` overrides.
+- **Backend selection.** `ts/` picks one at build time (`render.ts` re-exports a single module); Lime
+  reports the context it created, so `Main.hx` switches on `window.context.type`.
+- **The frame.** `requestAnimationFrame` versus Lime's `update` / `render` overrides.
 - **Input.** DOM listeners versus Lime's `onKeyDown` / `onMouseDown` overrides.
 
-Those three are the irreducible glue. Everything in sections 1–4 is not.
+Those three are the irreducible glue. Sections A through C are not.
