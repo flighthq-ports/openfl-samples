@@ -25,7 +25,7 @@ void main() {
   var ready = false;
 
   var root:DisplayObject;
-  var effects:Array<Dynamic> = [];
+  var effects:Array<flighthq._internal._Union2<flighthq.types.RenderEffect, flighthq.types.Adjustment>> = [];
 
   public function new() {
     super();

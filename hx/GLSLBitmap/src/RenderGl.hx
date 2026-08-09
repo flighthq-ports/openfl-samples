@@ -37,7 +37,7 @@ class RenderGl {
     registerGlCustomShaderSource(state, shaderKey, fragmentSource);
   }
 
-  public static function render(root:DisplayObject, effects:Array<Dynamic>):Bool {
+  public static function render(root:DisplayObject, effects:Array<flighthq._internal._Union2<flighthq.types.RenderEffect, flighthq.types.Adjustment>>):Bool {
     if (!prepareScene2DRender(state, root)) return false;
     beginGlRenderEffectPipeline(state, pipeline);
     renderGlBackground(state);
