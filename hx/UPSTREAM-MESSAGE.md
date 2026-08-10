@@ -48,8 +48,14 @@ createTween(manager, circle, duration, {x: targetX, y: targetY}, {ease: easeOutQ
 `NumericProps<T>` is `_Mapped<_Any, Float>` with `T` unused, so the narrowing is happening elsewhere
 than that typedef.
 
-**Blocks:** `ActuateExample`, `AddingAnimation`, and would hit anything tweening position, alpha or
-scale — which is most samples that animate.
+**Blocks 6 of our 26 samples** — every one that uses `createTween`: `ActuateExample`,
+`AddingAnimation`, `HandlingMouseEvents`, `PiratePig`, `PlayingSound`, `PlayingVideo`. It is the
+single highest-value fix on this list.
+
+It also hides behind other work. `PlayingSound` and `PiratePig` were previously blocked on the
+removed `_Runtime.globalValue`; adopting `LimeAudio.createLimeAudioContext()` fixed that cleanly and
+both immediately landed on this instead — `{ gain : Int } has extra field gain`,
+`{ y : Float, x : Float, scaleY : Int, scaleX : Int, alpha : Int } has extra field y`.
 
 ## Two runtime bugs, five samples between them
 
