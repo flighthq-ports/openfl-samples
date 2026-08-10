@@ -2,11 +2,7 @@
 
 Written from porting all 26 `ts/` samples to Haxe/Lime. Measured against flight-hx `a2c84a42`.
 
-The runtime evidence cited below (`Invalid call`, the SWF empty scene, `Unsupported operation`,
-`isSafeInteger`) was gathered at `3ff56be`, the last commit where our neko binaries ran. At `868fc2e`
-they no longer load — our builds stop emitting `lime.ndll` beside the `.n`, so every binary dies with
-`module.c(560) : Stack check failed for function scope`. That is a packaging problem on our side, not
-an upstream one: flight-hx's own `examples/shapes` still emits its `lime.ndll` and still loads.
+All evidence below is current: 16 of 26 build on neko, and 10 of those 16 run clean.
 
 The goal every item is written against: a Haxe sample should read as the same program as its
 `ts/src/<sample>/app.ts`, differing only where Lime genuinely owns something the browser owns — the
@@ -75,19 +71,23 @@ All reached by writing the ordinary Flight call and nothing else. No stubs, no w
 
 | # | fault | sample | note |
 | --- | --- | --- | --- |
-| B1 | `Invalid call` | `HelloTriangle`, `Stage3DCamera` | see the reproducer below |
-| B2 | SWF decodes without raising, yields an empty scene | `NyanCat` (`createScene2DFromSwf` → root with no children), `UsingSwfAssets` (`createScene2DSymbolFromSwf` → `findNodeByName` finds none of its named children) | two entry points, two files, same symptom |
+| B1 | `Invalid call` | `HelloTriangle`, `Stage3DCamera`, `Stage3DMipmap` | every Scene3D sample |
+| B2 | `_Runtime.callProperty: { end => 8, pos => 0, source => { kind => uint8, nativeView => UInt8Array … } } has no method readUint32` | `NyanCat`, `UsingSwfAssets` | the byte reader the SWF parser builds has no `readUint32`; both entry points, both files |
 | B3 | `Unsupported operation` | `Bunnymark` | `createQuadBatch` / `resizeQuadBatch` / `data.transforms` |
 | B4 | `Invalid field access : width` | `UsingBitmapData` | in the bitmap ops |
 | B5 | `Number.isSafeInteger` missing from the runtime's number namespace | `SimpleBox2D` | the shim has `isNaN`/`parseInt`/`isFinite`/`isInteger`/`parseFloat` |
 
-**A one-variable reproducer for B1.** `Stage3DCamera` and `Stage3DMipmap` have identical `Main.hx`
-apart from which texture they load — `openfl_icon_large.png` (256×256) versus `checkers.png`
-(512×512), both power-of-two. Same `createAnisotropicSampler(16)`, same `createUnlitMaterial`, same
-`drawGlScene3D`. The 256×256 one faults on every run; the 512×512 one is clean on every run.
-Swapping the asset should move the fault.
+**The texture reproducer I reported earlier no longer holds.** At `3ff56be`, `Stage3DCamera`
+(256×256 texture) faulted while `Stage3DMipmap` (512×512) ran clean, which suggested a size-dependent
+texture path. At `a2c84a42` **both** fault with `Invalid call`, so that was either a narrower symptom
+of the same bug or has been overtaken. Treat the earlier one-variable claim as withdrawn.
 
-`Invalid call` has become the single dominant runtime failure — one fix there may clear four samples.
+`Invalid call` is now every Scene3D sample — all three — and the single dominant runtime failure.
+
+**B2 is newly diagnosable.** It used to present as "SWF decodes without raising and yields an empty
+scene", which said nothing about why. It now names the cause: the reader object the parser threads
+through has `end`, `pos` and a `uint8` `source`, but no `readUint32`. Both SWF entry points, both
+files, identical message.
 
 ## C. Host surface — so a sample inherits a consistent API
 
