@@ -75,7 +75,7 @@ class Main extends Application {
   function registerBundledFont():Void {
     #if (lime && !js && lime_cairo)
     final face = lime.utils.Assets.getFont('fonts/KatamotzIkasi.ttf');
-    if (face != null) flighthq._internal.backend.NativeCanvas2dContext.registerFont(FONT_NAME, face);
+    if (face != null) flighthq.hostLime.LimeFonts.registerLimeFont(FONT_NAME, face);
     #end
   }
 

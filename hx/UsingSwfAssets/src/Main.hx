@@ -58,7 +58,7 @@ class Main extends Application {
     registerDeflateDecompressor();
 
     final bytes = LimeAssets.bytes('swf/layout.swf');
-    final layoutDocument = createScene2DSymbolFromSwf(toUint8Array(bytes), 'Layout');
+    final layoutDocument = createScene2DSymbolFromSwf(new flighthq.UInt8Array(bytes), 'Layout');
     if (layoutDocument == null) throw 'Unable to decode the Layout symbol';
 
     layout = layoutDocument.root;
@@ -81,12 +81,6 @@ class Main extends Application {
     return node;
   }
 
-  // Flight parses the SWF from its own byte view, so the Lime bytes are copied into one.
-  static function toUint8Array(bytes:haxe.io.Bytes):flighthq._internal._UInt8Array {
-    final out = new flighthq._internal._UInt8Array(bytes.length);
-    for (i in 0...bytes.length) out[i] = bytes.get(i);
-    return out;
-  }
 
   function resize(width:Float, height:Float):Void {
     if (!ready) return;

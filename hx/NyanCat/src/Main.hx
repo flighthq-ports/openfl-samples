@@ -56,7 +56,7 @@ class Main extends Application {
     registerDeflateDecompressor();
 
     final bytes = LimeAssets.bytes('swf/library.swf');
-    final document = createScene2DFromSwf(toUint8Array(bytes));
+    final document = createScene2DFromSwf(new flighthq.UInt8Array(bytes));
     if (document == null) throw 'Unable to decode the Nyan Cat SWF';
 
     root = document.root;
@@ -78,11 +78,6 @@ class Main extends Application {
     ready = true;
   }
 
-  static function toUint8Array(bytes:haxe.io.Bytes):flighthq._internal._UInt8Array {
-    final out = new flighthq._internal._UInt8Array(bytes.length);
-    for (i in 0...bytes.length) out[i] = bytes.get(i);
-    return out;
-  }
 
   override public function update(deltaTime:Int):Void {
     if (!ready) return;

@@ -127,10 +127,10 @@ class Main extends Application {
     #if (lime && !js && lime_cairo)
     final liberation = lime.utils.Assets.getFont('fonts/LiberationSerif-Regular.ttf');
     if (liberation != null) {
-      flighthq._internal.backend.NativeCanvas2dContext.registerFont(FONT_LIBERATION, liberation);
+      flighthq.hostLime.LimeFonts.registerLimeFont(FONT_LIBERATION, liberation);
     }
     final nokia = lime.utils.Assets.getFont('fonts/nokiafc22.ttf');
-    if (nokia != null) flighthq._internal.backend.NativeCanvas2dContext.registerFont(FONT_NOKIA, nokia);
+    if (nokia != null) flighthq.hostLime.LimeFonts.registerLimeFont(FONT_NOKIA, nokia);
     #end
   }
 

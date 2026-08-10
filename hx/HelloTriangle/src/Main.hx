@@ -44,9 +44,9 @@ class Main extends Application {
     }
 
     final geometry = createMeshGeometry({
-      indices: new flighthq._internal._UInt16Array(([0, 1, 2] : Array<Int>)),
+      indices: new flighthq.UInt16Array(([0, 1, 2] : Array<Int>)),
       layout: LAYOUT,
-      vertices: new flighthq._internal._Float32Array(([
+      vertices: new flighthq.Float32Array(([
         -0.3, -0.3, 0, 1, 0, 0, 1,
         -0.3, 0.3, 0, 0, 1, 0, 1,
          0.3, 0.3, 0, 0, 0, 1, 1,
