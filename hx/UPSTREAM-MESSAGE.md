@@ -59,16 +59,29 @@ both immediately landed on this instead — `{ gain : Int } has extra field gain
 
 ## Two runtime bugs, five samples between them
 
-### 3. `Invalid call` — every Scene3D sample
+### 3. ~~`Invalid call` — every Scene3D sample~~ — WITHDRAWN, it was ours
 
-`HelloTriangle`, `Stage3DCamera`, `Stage3DMipmap`. All three compile, all three die at the same
-point. Nothing exotic in any of them: `createMeshGeometry` / `createUnlitMaterial` /
-`createVertexColorMaterial` / `createMesh`, drawn through `createGlRenderEffectPipeline` →
-`drawGlScene3D`, exactly as the TypeScript does it.
+You were right that it does not reproduce. The neko trace localised it to our own code, not to
+Scene3D at all:
 
-Worth retracting something we said earlier: at `3ff56be` only `Stage3DCamera` faulted while
-`Stage3DMipmap` ran, and we offered the differing texture size (256×256 vs 512×512) as a
-one-variable reproducer. At `6152b997` both fault, so that reproducer no longer holds. Ignore it.
+```
+Called from Main.hx line 84
+Called from RenderGl.hx line 40      <-- state.gl.clearDepth(1)
+Uncaught exception - Invalid call
+```
+
+Our render module copied `state.gl.depthMask(...)` / `clearDepth(...)` / `clear(...)` straight from
+the TypeScript `render.webgl.ts`, where `state.gl` is a WebGL context object and those are instance
+methods. On Lime they are statics on `lime.graphics.opengl.GL` (and it is `clearDepthf`, not
+`clearDepth`). Because `state.gl` is `Dynamic`, the instance-style call compiles fine and dies at
+runtime on native.
+
+Replacing them with the static Lime forms fixes all three: `HelloTriangle`, `Stage3DCamera` and
+`Stage3DMipmap` now build and run clean, five runs each.
+
+The only thing here that might interest you is that `state.gl` being `Dynamic` is what let a
+browser-shaped call survive compilation. If the GL context gets a typed host surface the way the
+window did, this class of mistake stops being possible.
 
 ### 4. SWF parsing — a missing reader method
 

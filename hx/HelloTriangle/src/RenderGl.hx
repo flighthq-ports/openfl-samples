@@ -36,9 +36,12 @@ class RenderGl {
   public static function render(scene:Node3D, camera:Camera3D, lights:Scene3DLights):Void {
     beginGlRenderEffectPipeline(state, pipeline);
     renderGlBackground(state);
-    state.gl.depthMask(true);
-    state.gl.clearDepth(1);
-    state.gl.clear(state.gl.DEPTH_BUFFER_BIT);
+    // ts/ calls these on the WebGL context object. On Lime they are statics on
+    // lime.graphics.opengl.GL, not members of the context, so an instance-style call through the
+    // Dynamic `state.gl` compiles fine and dies at runtime with "Invalid call" on native.
+    lime.graphics.opengl.GL.depthMask(true);
+    lime.graphics.opengl.GL.clearDepthf(1.0);
+    lime.graphics.opengl.GL.clear(lime.graphics.opengl.GL.DEPTH_BUFFER_BIT);
     drawGlScene3D(state, scene, camera, lights);
     endGlRenderEffectPipeline(state, pipeline, []);
   }
