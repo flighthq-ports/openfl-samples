@@ -150,14 +150,11 @@ class Main extends Application {
   }
 
   // ts/ measures through an offscreen 2D canvas: measureCtx.font = computeTextFormatFontString(fmt),
-  // then measureCtx.measureText(t).width. There is no portable equivalent — a real implementation
-  // needs a shaped advance from the resolved face, which is what flighthq.textshaperCanvas provides
-  // in a browser and nothing provides here. This is a deliberate placeholder: a flat half-em advance,
-  // enough for computeTextLayout to run and for the metric readings to be exercised, but the numbers
-  // it produces are not real text metrics. Wiring a Lime-backed TextMeasureFunction is the fix.
+  // then measureCtx.measureText(t).width. The portable equivalent is the SDK's own text shaper, which
+  // returns a shaped advance off the resolved face — real metrics on every target, so the numbers this
+  // sample displays are the real ones rather than the flat half-em placeholder it used to carry.
   static function measure(text:String, format:Dynamic):Float {
-    final size:Float = format.size == null ? 12 : format.size;
-    return text.length * size * 0.5;
+    return flighthq.textshaper.Textshaper.measureText(text, format);
   }
 
   static inline function first(values:Dynamic):Float {

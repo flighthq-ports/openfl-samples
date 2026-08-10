@@ -2,8 +2,9 @@
 //
 // The physics carries over unchanged, including the fixed timestep: the simulation advances in whole
 // 1/30 s steps at wall-clock rate whatever the refresh rate is, so the solver only ever sees the step
-// size it was tuned for. ts/ gets that from startApplicationLoop's own accumulator; that accumulator
-// lives inside the loop's rAF tick, so driving the loop from Lime means owning it here (see update).
+// size it was tuned for. That comes straight from startApplicationLoop's own accumulator — flight-hx's
+// LimeLoop supplies the setLoopBackend seam, so the loop drives itself over Lime's frame exactly as it
+// does over requestAnimationFrame in ts/, and app.onFixedUpdate fires as designed.
 //
 // The drag handlers move from container pointer listeners onto Lime's onMouseDown/Move/Up. Lime
 // delivers window-space coordinates directly, so ts/'s getBoundingClientRect correction is not needed.
@@ -58,10 +59,8 @@ class Main extends Application {
   static inline final STAGE_HEIGHT = 600;
   static inline final LOST_MARGIN = 200;
 
-  // 250 ms is the clamp ts/'s loop applies to a single frame; 250 / 33.33 is 7.5 steps, so 8 is the
-  // smallest cap that never discards time a clamped frame legitimately earned.
-  static inline final MAX_DELTA_MS = 250;
-  static inline final MAX_STEPS_PER_FRAME = 8;
+  // maxUpdatesPerFrame below: the loop clamps a frame to maxDeltaTime (250 ms) first, and
+  // 250 / 33.33 is 7.5 steps, so 8 never discards time a clamped frame legitimately earned.
 
   var scale:Float = 1.0;
   var drawFrame:DisplayObject->Bool;
@@ -73,7 +72,6 @@ class Main extends Application {
   var query:Dynamic;
   var drag:Dynamic = null;
   var app:Dynamic;
-  var fixedAccumulator:Float = 0;
 
   public function new() {
     super();
@@ -119,6 +117,8 @@ class Main extends Application {
     query = createPhysics2DQueryResult();
 
     app = createApplication();
+    app.onFixedUpdate = createSignal();
+    connectSignal(app.onFixedUpdate, function(_:Float) stepPhysics2D(world, PHYSICS_STEP_SECONDS));
     connectSignal(app.onUpdate, function(_:Float) {
       for (view in views) {
         resetIfLost(view);
@@ -127,6 +127,9 @@ class Main extends Application {
         if (color != view.color) paint(view, color);
       }
     });
+
+    flighthq.application.Application.setLoopBackend(flighthq.hostLime.LimeLoop.createLimeLoopBackend(this));
+    startApplicationLoop(app, {fixedTimeStep: PHYSICS_STEP_MS, maxUpdatesPerFrame: 8});
 
     ready = true;
   }
@@ -197,7 +200,7 @@ class Main extends Application {
 
   function createCircle(x:Float, y:Float, radius:Float, dynamicBody:Bool):Dynamic {
     final body = createRigidBody2D(dynamicBody ? 'dynamic' : 'static', x * PHYSICS_SCALE, y * PHYSICS_SCALE);
-    body.colliders.push(createPhysics2DCollider({kind: 'circle', x: 0, y: 0, radius: radius * PHYSICS_SCALE},
+    body.colliders.push(createPhysics2DCollider({kind: 'circle', x: 0.0, y: 0.0, radius: radius * PHYSICS_SCALE},
       {density: DENSITY, friction: FRICTION, restitution: RESTITUTION}));
     addPhysics2DBody(world, body);
     addView(body, Circle(radius));
@@ -286,28 +289,6 @@ class Main extends Application {
     if (drag == null) return;
     removePhysics2DJoint(world, drag);
     drag = null;
-  }
-
-  // ts/ gets its fixed timestep from startApplicationLoop's own accumulator, via app.onFixedUpdate.
-  // That accumulator lives inside the loop's rAF tick; stepApplicationLoop emits onUpdate/onRender
-  // only, so driving the loop from Lime means owning the accumulator here. Same behaviour: the
-  // simulation advances in whole 1/30 s steps at wall-clock rate whatever the refresh rate is.
-  override public function update(deltaTime:Int):Void {
-    if (!ready) return;
-
-    // Clamp first, so a stall cannot bank an unbounded backlog, then spend the time in whole steps.
-    fixedAccumulator += Math.min(deltaTime, MAX_DELTA_MS);
-    var steps = 0;
-    while (fixedAccumulator >= PHYSICS_STEP_MS && steps < MAX_STEPS_PER_FRAME) {
-      fixedAccumulator -= PHYSICS_STEP_MS;
-      steps++;
-      stepPhysics2D(world, PHYSICS_STEP_SECONDS);
-    }
-    // Spiral-of-death guard: if catching up would take more than the cap, drop the backlog rather
-    // than falling further behind every frame.
-    if (steps >= MAX_STEPS_PER_FRAME) fixedAccumulator = 0;
-
-    stepApplicationLoop(app, deltaTime);
   }
 
   override public function render(context:RenderContext):Void {
