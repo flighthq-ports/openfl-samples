@@ -124,14 +124,15 @@ It would also close a structural difference: the TypeScript samples build their 
 top-level `await`, while 19 of our 26 split construction across `onWindowCreate` and
 `onPreloadComplete` because Lime only guarantees assets at preload completion.
 
-**Four things we reach into `_internal` for**, which is a namespace whose name says not to:
+**`_internal` reach-throughs — all but one now closed.** The public escapes landed and we have
+adopted them: `flighthq.Float32Array` / `UInt16Array` / `UInt8Array`, `flighthq.Union2`, and
+`flighthq.hostLime.LimeFonts.registerLimeFont`. The typed arrays wrapping `haxe.io.Bytes` without a
+copy also deleted the byte-by-byte loop both SWF samples carried, which was a separate item on this
+list.
 
-| reached | wanted |
-| --- | --- |
-| `_internal.backend.NativeCanvas2dContext.registerFont` | a public font-registration entry point (3 samples) |
-| `_internal._Float32Array` / `_UInt16Array` / `_UInt8Array` | public typed-array aliases — mesh geometry and SWF bytes both need them |
-| `_internal._Union2<RenderEffect, Adjustment>` | a public alias; `GLSLBitmap` must name it to type its effect list |
-| `_internal._Runtime.globalValue` | removed, correctly — see the audio/video/scratch-canvas seams |
+One reach remains, and it is the one you removed on purpose: `_Runtime.globalValue`, in
+`UsingBitmapData`, for `document.createElement('canvas')`. It needs the scratch-surface seam rather
+than an escape.
 
 ## Three small consistency items
 
