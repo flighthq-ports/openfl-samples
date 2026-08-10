@@ -87,10 +87,12 @@ about cause — the typing work turned it into a named missing method. Good exam
 
 ### 5. Smaller runtime gaps
 
+*(Withdrawn since first draft: we had a `QuadBatch` `Unsupported operation` here. It turned out to be
+downstream of `instanceCount` becoming `Float` — narrowing once with `Std.int` at the loop bound
+cleared the runtime fault too. Not an SDK bug.)*
+
 - `Number.isSafeInteger` is absent from the runtime's number namespace (it has
   `isNaN`/`parseInt`/`isFinite`/`isInteger`/`parseFloat`). Blocks `SimpleBox2D` alongside #1.
-- `QuadBatch`: `Unsupported operation` around `createQuadBatch` / `resizeQuadBatch` /
-  `data.transforms`. Blocks `Bunnymark`.
 - Bitmap ops: `Invalid field access : width`. Blocks `UsingBitmapData`.
 
 ## Host surface — the asks that remain
