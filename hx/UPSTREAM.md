@@ -1,7 +1,6 @@
 # flight-hx wishlist
 
-Written from porting all 26 `ts/` samples to Haxe/Lime. Measured against flight-hx `868fc2e`, where
-16 of 26 build on neko.
+Written from porting all 26 `ts/` samples to Haxe/Lime. Measured against flight-hx `a2c84a42`.
 
 The runtime evidence cited below (`Invalid call`, the SWF empty scene, `Unsupported operation`,
 `isSafeInteger`) was gathered at `3ff56be`, the last commit where our neko binaries ran. At `868fc2e`
@@ -32,6 +31,11 @@ to get its job done.
   16 call sites.
 - **`constrain generic any arguments`**, which fixed `defaultGlShapeCommands` not satisfying
   `registerGlShapeCommands`. That is the exemplar for section A below.
+- **`LimeAudio.createLimeAudioContext()`** — closes the audio half of C1. A node-graph emulation over
+  `lime.media.AudioSource` natively, a real context on js.
+- **`LimeLoop.createLimeLoopBackend(application)`** — the `setLoopBackend` seam. See C5, which this
+  turns from an upstream ask into work on our side.
+- **Real cairo text metrics** — closes C3. `TextMetrics` can drop its fabricated placeholder.
 
 ---
 
@@ -101,7 +105,7 @@ write*:
 
 | needed | for |
 | --- | --- |
-| audio host (`AudioContext` behind `loadAudioResourceFromUrls` / `playAudioResource`) | `PlayingSound`, `PiratePig` |
+| ~~audio host~~ — **landed** as `LimeAudio.createLimeAudioContext()` | `PlayingSound`, `PiratePig` |
 | video host (the `<video>` element behind `loadVideoResourceFromUrl` / `createVideoTexture`) | `PlayingVideo` |
 | composite-from-bitmap with alpha and scale, so a sample never needs a 2D canvas | `UsingBitmapData` |
 
@@ -117,11 +121,10 @@ either a real port or your entry points. One `hostLime` loader retires it.
 It would also close a structural difference: `ts/` builds its scene after a top-level `await`, while
 19 of 26 Haxe samples split construction across `onWindowCreate` and `onPreloadComplete`.
 
-### C3. A portable `TextMeasureFunction`
+### C3. ~~A portable `TextMeasureFunction`~~ — landed
 
-`ts/` builds one from an offscreen 2D canvas. Nothing portable replaces it, so `TextMetrics` ships a
-**flat half-em placeholder** — the layout runs, and the metric numbers the sample exists to display
-are fabricated. A shaped advance off the resolved face would make it a real sample.
+`NativeCanvas2dContext.measureText` now returns real cairo text extents. `TextMetrics` still ships
+its flat half-em placeholder and should be rewritten against the real measure.
 
 ### C4. Public escapes for things we reach into `_internal` for
 
@@ -134,15 +137,19 @@ are fabricated. A shaped advance off the resolved face would make it a real samp
 | `_internal._Runtime.globalValue` / `construct` | resolved by C1 |
 | `_internal._Union2<RenderEffect, Adjustment>` | a public alias; `GLSLBitmap` has to name it to type its effect list |
 
-### C5. `stepApplicationLoop` should honour the fixed timestep
+### C5. ~~`stepApplicationLoop` should honour the fixed timestep~~ — withdrawn, our bug
 
-It emits only `onUpdate` and `onRender`. The accumulator lives inside `startApplicationLoop`'s own
-rAF tick, so `app.onFixedUpdate` **never fires** when the loop is driven from a host frame.
-`SimpleBox2D` hand-rolls the accumulator as a result.
+This ask was wrong, and `agents/host-seams.md` says why: `stepApplicationLoop` is documented upstream
+as an explicit-delta driver that bypasses fixed-step accumulation **by design**. Asking it to run the
+accumulator would break its contract.
 
-This one is quietly dangerous: the faithful transcription compiles clean and silently never steps
-the physics. Honouring `fixedTimeStep` / `maxUpdatesPerFrame` here makes the host-driven loop a
-drop-in for the self-driven one.
+The correct shape was always `setLoopBackend` + `startApplicationLoop`, and
+`LimeLoop.createLimeLoopBackend` now supplies exactly that. `SimpleBox2D` hand-rolling an accumulator
+is our workaround to delete, not an upstream gap.
+
+The observation underneath it still stands as a documentation point: a faithful transcription that
+wires `app.onFixedUpdate` and drives the loop with `stepApplicationLoop` compiles clean and silently
+never steps. Worth a sentence in the `stepApplicationLoop` docs.
 
 ### C6. Smaller consistency items
 
