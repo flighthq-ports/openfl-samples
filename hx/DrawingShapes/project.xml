@@ -6,5 +6,5 @@
   <source path="src" />
   <haxelib name="lime" />
   <haxelib name="flight" />
-  <!-- <haxeflag name="-dce" value="full" /> -->
+  <haxeflag name="-dce" value="full" />
 </project>

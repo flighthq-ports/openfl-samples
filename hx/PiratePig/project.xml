@@ -6,7 +6,10 @@
   <source path="src" />
   <haxelib name="lime" />
   <haxelib name="flight" />
-  <!-- <haxeflag name="-dce" value="full" /> -->
+  <!-- Required, not optional: without full DCE the whole generated SDK is linked in and the
+       neko module reaches ~9 MB, which trips its loader with
+       "module.c(560) : Stack check failed for function scope". With it, ~630 KB and it runs. -->
+  <haxeflag name="-dce" value="full" />
   <!-- The shared corpus at repo-root assets/, mounted under the same relative ids ts/ uses. -->
   <assets path="../../assets/images" rename="images" include="background_tile.png|center_bottom.png|logo.png|game_bear.png|game_bunny_02.png|game_carrot.png|game_lemon.png|game_panda.png|game_piratePig.png" embed="true" />
   <assets path="../../assets/fonts" rename="fonts" include="FreebooterUpdated.ttf" embed="true" />

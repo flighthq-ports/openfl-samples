@@ -118,7 +118,13 @@ cannot take.
 only `RenderCairo.hx` changes. Nothing selects it today — the project template has no
 `hardware="false"` window — so it compiles but is not exercised.
 
-### Four traps worth knowing
+### Five traps worth knowing
+
+**`-dce full` is required on neko, not an optimisation.** Without it the whole generated SDK links
+in, the neko module reaches ~9 MB, and every binary dies at load with
+`module.c(560) : Stack check failed for function scope`. With it, ~630 KB and it runs. The failure
+looks nothing like its cause, and it cost a full round of misdiagnosis here — first blamed on
+overlapping builds, then on a missing `lime.ndll`, before the module size turned out to be it.
 
 **Build the scene in `onPreloadComplete`, not `onWindowCreate`.** Lime preloads assets
 asynchronously and only guarantees them once preloading finishes; `onWindowCreate` runs before that.
