@@ -8,9 +8,8 @@
 //     attachWindowVisibility, which bind to DOM elements. Lime reports the same events on the
 //     Application itself (onWindowResize / onWindowActivate / onWindowDeactivate).
 //
-// Audio is wired to the Flight API as written — loadAudioResourceFromUrls needs an AudioContext,
-// which the generated port takes from the JS global. That has no counterpart on neko and no Lime
-// host in flight-hx, so this sample is expected to fail there. Left unstubbed on purpose.
+// Audio uses flight-hx's own Lime host backend for the AudioContext that loadAudioResourceFromUrls
+// takes: a real browser context on js, a node-graph emulation over lime.media.AudioSource natively.
 package;
 
 import flighthq.app.App;
@@ -146,9 +145,8 @@ class Main extends Application {
     #end
   }
 
-  // ts/ constructs `new AudioContext()`; the generated port reaches the same global.
   function ensureAudioContext():Dynamic {
-    return flighthq._internal._Runtime.construct(flighthq._internal._Runtime.globalValue('AudioContext'), []);
+    return flighthq.hostLime.LimeAudio.createLimeAudioContext();
   }
 
   function resize(w:Float, h:Float):Void {

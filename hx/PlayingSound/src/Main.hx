@@ -1,10 +1,9 @@
 // Haxe/Lime port of ts/src/playing-sound/app.ts.
 //
 // Wired against the Flight audio API as-is: loadAudioResourceFromUrls / playAudioResource /
-// setAudioChannelGain / stopAudioChannel, with an AudioContext from the JS global the way ts/ does it.
-// That context has no counterpart outside a browser, and flight-hx ships no Lime audio host, so this
-// is expected to fail on neko — deliberately left unstubbed so the gap is visible rather than papered
-// over.
+// setAudioChannelGain / stopAudioChannel. ts/ constructs `new AudioContext()`; the portable
+// equivalent is flight-hx's own host backend, which is a real browser context on js and a node-graph
+// emulation over lime.media.AudioSource natively. Every Flight call site below is unchanged.
 package;
 
 import flighthq.app.App;
@@ -85,11 +84,8 @@ class Main extends Application {
     }, function(_:Dynamic) return null);
   }
 
-  // ts/ constructs `new AudioContext()`; the generated port reaches the same global.
   function ensureAudioContext():Dynamic {
-    if (audioContext == null) {
-      audioContext = flighthq._internal._Runtime.construct(flighthq._internal._Runtime.globalValue('AudioContext'), []);
-    }
+    if (audioContext == null) audioContext = flighthq.hostLime.LimeAudio.createLimeAudioContext();
     return audioContext;
   }
 
