@@ -97,7 +97,7 @@ class Main extends Application {
   override public function update(deltaTime:Int):Void {
     if (!ready) return;
 
-    final count:Int = quadBatch.data.instanceCount;
+    final count = Std.int(quadBatch.data.instanceCount);
     final transforms = quadBatch.data.transforms;
 
     for (i in 0...count) {

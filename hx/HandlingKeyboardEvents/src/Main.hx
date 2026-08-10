@@ -24,7 +24,9 @@ class Main extends Application {
 
   var root:DisplayObject;
   var logo:Sprite;
-  var held:Map<KeyCode, Bool> = new Map();
+  // Keyed by the KeyCode's underlying value: KeyCode is an abstract over Int and not an inline
+  // constant, so it cannot be a Map key directly under the typed surface.
+  var held:Map<Int, Bool> = new Map();
 
   public function new() {
     super();
@@ -69,20 +71,20 @@ class Main extends Application {
   }
 
   override public function onKeyDown(keyCode:KeyCode, modifier:KeyModifier):Void {
-    held.set(keyCode, true);
+    held.set(Std.int(keyCode), true);
   }
 
   override public function onKeyUp(keyCode:KeyCode, modifier:KeyModifier):Void {
-    held.remove(keyCode);
+    held.remove(Std.int(keyCode));
   }
 
   override public function update(deltaTime:Int):Void {
     if (!ready) return;
     final step = SPEED_PX_PER_SECOND * (deltaTime / 1000);
-    if (held.exists(KeyCode.DOWN)) logo.y += step;
-    if (held.exists(KeyCode.LEFT)) logo.x -= step;
-    if (held.exists(KeyCode.RIGHT)) logo.x += step;
-    if (held.exists(KeyCode.UP)) logo.y -= step;
+    if (held.exists(Std.int(KeyCode.DOWN))) logo.y += step;
+    if (held.exists(Std.int(KeyCode.LEFT))) logo.x -= step;
+    if (held.exists(Std.int(KeyCode.RIGHT))) logo.x += step;
+    if (held.exists(Std.int(KeyCode.UP))) logo.y -= step;
     invalidateNodeLocalTransform(logo);
   }
 
