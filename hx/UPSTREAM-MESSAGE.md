@@ -1,0 +1,131 @@
+# For flight-hx
+
+From porting all 26 `openfl-samples` to Haxe/Lime. Measured at flight-hx `6152b997`, neko target:
+**16 of 26 compile, 11 of those 16 run clean.**
+
+Everything below was reached by writing the ordinary Flight call and nothing else — no stubs, no
+casts around a type, no workarounds. Where we did work around something, it is called out as ours.
+
+## First, what landed and what it bought
+
+The host-seam campaign is visibly working from down here. `GlSurface` and `CairoSurface` let us
+delete a hand-written window adapter that had been copied into all 26 projects — including the
+reflective `width`/`height` trap, which is now yours to carry rather than ours to re-derive. The
+named Cairo surface, `LimeCursor`, `LimeAudio`, `LimeLoop` and real `measureText` between them
+unblock four adoption jobs on our side that we are starting now.
+
+The typing work is the big one: across `generated/`, `:Dynamic` 34,292 → 5,227 and `_Runtime.field`
+18,343 → 10,227. `constrain generic any arguments` is the model fix — an exported value that did not
+satisfy the exported function consuming it, found and closed in one commit.
+
+Also: your `agents/host-seams.md` corrected one of our asks. We had reported `stepApplicationLoop`
+not running the fixed-step accumulator as a bug; it is documented as an explicit-delta driver that
+bypasses accumulation by design. Withdrawn — that was our misuse, and `LimeLoop` is the answer.
+
+## Two type bugs, both cheap, both blocking otherwise-complete samples
+
+### 1. `physics2DMouseJointSolver` does not satisfy `Physics2DJointSolver`
+
+It exports `clearAccumulatedImpulses`; the type wants `scaleAccumulatedImpulses`. Its three siblings
+(`physics2DPrismaticJointSolver`, `…Revolute…`, `…Wheel…`) all have the latter. The compiler suggests
+the swap.
+
+You already work around it internally —
+`generated/flighthq/physics2d/RegisterBuiltInPhysics2DJointSolvers.hx:32` passes
+`(cast physics2DMouseJointSolver)`. A sample cannot, and should not have to. Same class as the
+`defaultGlShapeCommands` fix.
+
+**Blocks:** `SimpleBox2D`.
+
+### 2. Tween property bags reject canonical usage
+
+```haxe
+createTween(manager, circle, duration, {x: targetX, y: targetY}, {ease: easeOutQuadratic});
+// { y : Float, x : Float } has extra field y
+```
+
+`circle` is a `Shape`, which has both. This is the exact call the TypeScript sample makes.
+`NumericProps<T>` is `_Mapped<_Any, Float>` with `T` unused, so the narrowing is happening elsewhere
+than that typedef.
+
+**Blocks:** `ActuateExample`, `AddingAnimation`, and would hit anything tweening position, alpha or
+scale — which is most samples that animate.
+
+## Two runtime bugs, five samples between them
+
+### 3. `Invalid call` — every Scene3D sample
+
+`HelloTriangle`, `Stage3DCamera`, `Stage3DMipmap`. All three compile, all three die at the same
+point. Nothing exotic in any of them: `createMeshGeometry` / `createUnlitMaterial` /
+`createVertexColorMaterial` / `createMesh`, drawn through `createGlRenderEffectPipeline` →
+`drawGlScene3D`, exactly as the TypeScript does it.
+
+Worth retracting something we said earlier: at `3ff56be` only `Stage3DCamera` faulted while
+`Stage3DMipmap` ran, and we offered the differing texture size (256×256 vs 512×512) as a
+one-variable reproducer. At `6152b997` both fault, so that reproducer no longer holds. Ignore it.
+
+### 4. SWF parsing — a missing reader method
+
+```
+_Runtime.callProperty: { end => 8, pos => 0,
+  source => { kind => uint8, nativeView => UInt8Array [byteLength:10171, length:10171], length => 10171 } }
+  has no method readUint32
+```
+
+Identical from both entry points on both files: `createScene2DFromSwf` (`NyanCat`) and
+`createScene2DSymbolFromSwf` (`UsingSwfAssets`). The reader object threaded through the parser
+carries `end`, `pos` and a `uint8` `source` but no `readUint32`.
+
+This previously presented as "decodes without raising, yields an empty scene", which said nothing
+about cause — the typing work turned it into a named missing method. Good example of the payoff.
+
+### 5. Smaller runtime gaps
+
+- `Number.isSafeInteger` is absent from the runtime's number namespace (it has
+  `isNaN`/`parseInt`/`isFinite`/`isInteger`/`parseFloat`). Blocks `SimpleBox2D` alongside #1.
+- `QuadBatch`: `Unsupported operation` around `createQuadBatch` / `resizeQuadBatch` /
+  `data.transforms`. Blocks `Bunnymark`.
+- Bitmap ops: `Invalid field access : width`. Blocks `UsingBitmapData`.
+
+## Host surface — the asks that remain
+
+Your `host-seams.md` already has most of this and we are not going to restate your own list. Two
+things worth adding from downstream:
+
+**Image decode is the highest-value remaining seam for us.** It is the reason this tree still carries
+one locally-authored shim (`LimeAssets`, 41 files) — the only one left after `GlSurface` /
+`CairoSurface` retired the others. `LimeNet` landing does not retire it on its own: we checked, and
+`generated/flighthq/image/ImageResourceFrom.hx` still reaches the browser `Image` global rather than
+`getNetBackend`. Your Pattern B entry has this right — the change is in upstream Flight, funnelling
+loader transport through the net seam, not in flight-hx.
+
+It would also close a structural difference: the TypeScript samples build their scene after a
+top-level `await`, while 19 of our 26 split construction across `onWindowCreate` and
+`onPreloadComplete` because Lime only guarantees assets at preload completion.
+
+**Four things we reach into `_internal` for**, which is a namespace whose name says not to:
+
+| reached | wanted |
+| --- | --- |
+| `_internal.backend.NativeCanvas2dContext.registerFont` | a public font-registration entry point (3 samples) |
+| `_internal._Float32Array` / `_UInt16Array` / `_UInt8Array` | public typed-array aliases — mesh geometry and SWF bytes both need them |
+| `_internal._Union2<RenderEffect, Adjustment>` | a public alias; `GLSLBitmap` must name it to type its effect list |
+| `_internal._Runtime.globalValue` | removed, correctly — see the audio/video/scratch-canvas seams |
+
+## Three small consistency items
+
+- **`createGlSurface` / `createCairoSurface` are not in the `Sdk` facade** (zero hits in
+  `generated/flighthq/sdk/Sdk.hx`), so call sites name the packages in full while everything else
+  comes from `import flighthq.sdk.Sdk.*`.
+- **SWF entry points take `_UInt8Array`**, so both SWF samples copy `haxe.io.Bytes` element by
+  element first. Accepting `haxe.io.Bytes` deletes that loop.
+- **`VertexAttributeLayout` is a sub-type of `flighthq.types.MeshGeometry`**, so the import is not
+  guessable from the name.
+
+## One thing that is ours, in case it is useful
+
+`-dce full` is not optional on neko. Without it the whole generated SDK links in, the module reaches
+~8.9 MB, and every binary dies at load with `module.c(560) : Stack check failed for function scope`.
+With it, ~630 KB and it runs. Your `examples/shapes` has always had it on, which is why yours loaded
+and ours did not. Might be worth a line in the porting notes — the failure looks nothing like its
+cause.
