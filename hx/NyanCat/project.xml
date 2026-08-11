@@ -6,6 +6,9 @@
   <source path="src" />
   <haxelib name="lime" />
   <haxelib name="flight" />
+  <!-- Flight's path macro runs after Lime adds src/, so repeat it here to give the local hxcpp
+       Map compatibility override precedence over the haxelib implementation. -->
+  <haxeflag name="-cp" value="src" />
   <!-- Required, not optional: without full DCE the whole generated SDK is linked in and the
        neko module reaches ~9 MB, which trips its loader with
        "module.c(560) : Stack check failed for function scope". With it, ~630 KB and it runs. -->
