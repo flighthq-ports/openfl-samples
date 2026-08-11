@@ -1,8 +1,16 @@
 // ts/src/Bunnymark: render.webgl.ts.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.renderGl.GlBackground.renderGlBackground;
+import flighthq.renderGl.GlRenderState.createGlRenderState;
+import flighthq.renderGl.GlTextureResolver.registerStandardGlTextureResolvers;
+import flighthq.scene2dGl.GlNode2D.renderGlScene2D;
+import flighthq.scene2dGl.GlQuadBatch.defaultGlQuadBatchRenderer;
+import flighthq.scene2dGl.GlStandardMaterial.registerGlStandardMaterial;
 import flighthq.types.QuadBatch;
+import flighthq.types.Types.QuadBatchKind;
 import lime.ui.Window;
 
 class RenderGl {

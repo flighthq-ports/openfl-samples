@@ -73,9 +73,10 @@ after a neko build, run the apps too:
 
 ## How a port maps onto Lime
 
-The whole SDK is exposed as `flighthq.sdk.Sdk` statics whose names match the TypeScript exports, so
-`import flighthq.sdk.Sdk.*;` makes the body of a sample a near-direct transcription. What differs is
-the host glue, and it differs the same way every time:
+The generated SDK exposes statics whose names match the TypeScript exports. Each sample imports the
+statics it uses directly from their source modules (`flighthq.shape.Shape.createShape`, for example),
+so the body stays a near-direct transcription without making Haxe type the 20,000-line root `Sdk`
+facade on every build. What differs is the host glue, and it differs the same way every time:
 
 | `ts/` | here |
 | --- | --- |

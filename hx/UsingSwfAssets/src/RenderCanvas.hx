@@ -1,8 +1,16 @@
 // ts/src/UsingSwfAssets: render.canvas.ts. html5 only; cairo is the native software context.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.scene2dCanvas.CanvasBackground.renderCanvasBackground;
+import flighthq.scene2dCanvas.CanvasNode2D.renderCanvasScene2D;
+import flighthq.scene2dCanvas.CanvasRenderState.createCanvasRenderState;
+import flighthq.scene2dCanvas.CanvasShape.defaultCanvasShapeRenderer;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasShapeCommands;
+import flighthq.scene2dCanvas.CanvasShapeRegistry.registerCanvasShapeCommands;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.ShapeKind;
 import lime.ui.Window;
 
 class RenderCanvas {

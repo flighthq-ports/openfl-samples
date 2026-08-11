@@ -1,8 +1,16 @@
 // ts/src/AddingAnimation: render.webgl.ts.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.renderGl.GlBackground.renderGlBackground;
+import flighthq.renderGl.GlRenderState.createGlRenderState;
+import flighthq.renderGl.GlTextureResolver.registerStandardGlTextureResolvers;
+import flighthq.scene2dGl.GlNode2D.renderGlScene2D;
+import flighthq.scene2dGl.GlSprite.defaultGlSpriteRenderer;
+import flighthq.scene2dGl.GlStandardMaterial.registerGlStandardMaterial;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.SpriteKind;
 import lime.ui.Window;
 
 class RenderGl {

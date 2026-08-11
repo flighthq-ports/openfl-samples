@@ -8,7 +8,12 @@ package;
 
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Revision.invalidateNodeRender;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.scene2d.Sprite.createSprite;
+import flighthq.text.RichText.createRichText;
+import flighthq.texture.Texture.createTexture;
 import flighthq.types.DisplayObject;
 import flighthq.types.RichText;
 import flighthq.types.Sprite;

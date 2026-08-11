@@ -6,7 +6,9 @@
 // then asks for — leaving `textFormat.font` identical to ts/.
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.text.TextLabel.createTextLabel;
 import flighthq.types.DisplayObject;
 import lime.app.Application;
 import lime.graphics.RenderContext;

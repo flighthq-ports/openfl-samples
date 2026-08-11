@@ -5,7 +5,13 @@
 // boundary ts/ hits, which is why hello-triangle has no render.dom.ts or render.canvas.ts there.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.effectsGl.GlRenderEffectPipeline.beginGlRenderEffectPipeline;
+import flighthq.effectsGl.GlRenderEffectPipeline.createGlRenderEffectPipeline;
+import flighthq.effectsGl.GlRenderEffectPipeline.endGlRenderEffectPipeline;
+import flighthq.renderGl.GlBackground.renderGlBackground;
+import flighthq.renderGl.GlRenderState.createGlRenderState;
+import flighthq.scene3dGl.DrawGlScene3D.drawGlScene3D;
+import flighthq.scene3dGl.VertexColorGlMeshMaterialRenderer.registerGlVertexColorMaterial;
 import flighthq.types.Camera3D;
 import flighthq.types.Node3D;
 import flighthq.types.Scene3DLights;

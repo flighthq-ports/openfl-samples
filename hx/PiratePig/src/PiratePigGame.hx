@@ -2,7 +2,20 @@
 package;
 
 import Tile.TileInteractionOptions;
-import flighthq.sdk.Sdk.*;
+import flighthq.easing.EaseQuadratic.easeOutQuadratic;
+import flighthq.geometry.Rectangle.createRectangle;
+import flighthq.media.AudioChannel.playAudioResource;
+import flighthq.node.BoundsRectangle.computeNodeRootLocalBoundsRectangle;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Revision.invalidateNodeRender;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.shape.Shape.createShape;
+import flighthq.shape.ShapeCommands.appendShapeBeginFill;
+import flighthq.shape.ShapeCommands.appendShapeEndFill;
+import flighthq.shape.ShapeCommands.appendShapeRectangle;
+import flighthq.signals.Slot.connectSignal;
+import flighthq.text.TextLabel.createTextLabel;
+import flighthq.tween.Tween.createTween;
 import flighthq.types.DisplayObject;
 import flighthq.types.Shape;
 import flighthq.types.TextLabel;

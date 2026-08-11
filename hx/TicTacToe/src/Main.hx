@@ -5,7 +5,16 @@
 // verbatim into Lime's onMouseDown override; the board logic below is unchanged.
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Revision.invalidateNodeLocalTransform;
+import flighthq.node.Revision.invalidateNodeRender;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.shape.Shape.clearShapeCommands;
+import flighthq.shape.Shape.createShape;
+import flighthq.shape.ShapeCommands.appendShapeCircle;
+import flighthq.shape.ShapeCommands.appendShapeLineStyle;
+import flighthq.shape.ShapeCommands.appendShapeLineTo;
+import flighthq.shape.ShapeCommands.appendShapeMoveTo;
 import flighthq.types.DisplayObject;
 import flighthq.types.Shape;
 import lime.app.Application;

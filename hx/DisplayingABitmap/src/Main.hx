@@ -13,7 +13,10 @@
 // before that, so reading the image there works on neko (synchronous loads) and throws in a browser.
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.scene2d.Sprite.createSprite;
+import flighthq.texture.Texture.createTexture;
 import flighthq.types.DisplayObject;
 import lime.app.Application;
 import lime.graphics.RenderContext;

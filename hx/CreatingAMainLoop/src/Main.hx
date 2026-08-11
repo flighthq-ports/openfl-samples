@@ -5,8 +5,16 @@
 // stepApplicationLoop(app, deltaTime) — the same signals fire, with Lime as the clock. Drawing stays
 // in Lime's `render` override, because that is the only place the window's back buffer is live.
 import flighthq.app.App;
+import flighthq.application.Application.createApplication;
+import flighthq.application.Application.stepApplicationLoop;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Revision.invalidateNodeLocalTransform;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.shape.Shape.createShape;
+import flighthq.shape.ShapeCommands.appendShapeBeginFill;
+import flighthq.shape.ShapeCommands.appendShapeRectangle;
+import flighthq.signals.Slot.connectSignal;
 import flighthq.types.DisplayObject;
 import flighthq.types.Shape;
 import lime.app.Application;

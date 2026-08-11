@@ -4,8 +4,16 @@
 // because cairo-specific entry points are being commissioned upstream.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.scene2dCanvas.CanvasBackground.renderCanvasBackground;
+import flighthq.scene2dCanvas.CanvasImageTextureResolver.registerCanvasImageTextureResolver;
+import flighthq.scene2dCanvas.CanvasNode2D.renderCanvasScene2D;
+import flighthq.scene2dCanvas.CanvasQuadBatch.defaultCanvasQuadBatchRenderer;
+import flighthq.scene2dCanvas.CanvasRenderState.createCanvasRenderState;
+import flighthq.scene2dCanvas.CanvasRenderState.getCanvasRenderStateTextureResolvers;
 import flighthq.types.QuadBatch;
+import flighthq.types.Types.QuadBatchKind;
 import lime.ui.Window;
 
 class RenderCairo {

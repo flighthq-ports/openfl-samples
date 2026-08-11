@@ -154,8 +154,8 @@ never steps. Worth a sentence in the `stepApplicationLoop` docs.
 ### C6. Smaller consistency items
 
 - **`createGlSurface` / `createCairoSurface` are not in the `Sdk` facade.** Zero hits in
-  `generated/flighthq/sdk/Sdk.hx`, so call sites name the packages in full while everything else
-  comes from `import flighthq.sdk.Sdk.*`.
+  `generated/flighthq/sdk/Sdk.hx`, so call sites name the packages in full. The other Flight calls
+  use exact static imports from their generated source modules to avoid typing the root facade.
 - **SWF entry points take `_UInt8Array`.** Both SWF samples copy `haxe.io.Bytes` element by element
   first. Accepting `haxe.io.Bytes` deletes that loop.
 - **`VertexAttributeLayout` is a sub-type of `flighthq.types.MeshGeometry`**, so the import is not

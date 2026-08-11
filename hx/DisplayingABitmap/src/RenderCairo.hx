@@ -5,8 +5,17 @@
 // changes; the html5 canvas path stays where it is.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.scene2dCanvas.CanvasBackground.renderCanvasBackground;
+import flighthq.scene2dCanvas.CanvasBitmapTextureResolver.registerCanvasBitmapTextureResolver;
+import flighthq.scene2dCanvas.CanvasImageTextureResolver.registerCanvasImageTextureResolver;
+import flighthq.scene2dCanvas.CanvasNode2D.renderCanvasScene2D;
+import flighthq.scene2dCanvas.CanvasRenderState.createCanvasRenderState;
+import flighthq.scene2dCanvas.CanvasRenderState.getCanvasRenderStateTextureResolvers;
+import flighthq.scene2dCanvas.CanvasSprite.defaultCanvasSpriteRenderer;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.SpriteKind;
 import lime.ui.Window;
 
 class RenderCairo {

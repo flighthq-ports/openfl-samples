@@ -4,8 +4,24 @@
 // asks for hardware="false". Cairo is the native software context and gets its own file.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.scene2dCanvas.CanvasBackground.renderCanvasBackground;
+import flighthq.scene2dCanvas.CanvasNode2D.renderCanvasScene2D;
+import flighthq.scene2dCanvas.CanvasRenderState.createCanvasRenderState;
+import flighthq.scene2dCanvas.CanvasShape.defaultCanvasShapeRenderer;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasBeginFill;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasCurveTo;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawCircle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawEllipse;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawRectangle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawRoundRectangle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasLineStyle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasLineTo;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasMoveTo;
+import flighthq.scene2dCanvas.CanvasShapeRegistry.registerCanvasShapeCommands;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.ShapeKind;
 import lime.ui.Window;
 
 class RenderCanvas {

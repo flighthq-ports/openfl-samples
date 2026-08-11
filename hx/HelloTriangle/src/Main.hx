@@ -5,8 +5,19 @@
 package;
 
 import flighthq.app.App;
+import flighthq.camera.Camera.createCamera3D;
+import flighthq.camera.Camera.setCamera3DViewMatrix4FromLookAt;
+import flighthq.camera.Projection.createOrthographicProjection;
+import flighthq.geometry.Quaternion.setQuaternionFromAxisAngle;
+import flighthq.geometry.Vector3.createVector3;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.lighting.SceneLights.createScene3DLights;
+import flighthq.materials.UnlitMaterials.createVertexColorMaterial;
+import flighthq.mesh.MeshGeometry.createMeshGeometry;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Revision.invalidateNodeLocalTransform;
+import flighthq.scene3d.Mesh.createMesh;
+import flighthq.scene3d.Scene.createScene3D;
 import flighthq.types.Mesh;
 import flighthq.types.MeshGeometry.VertexAttributeLayout;
 import lime.app.Application;

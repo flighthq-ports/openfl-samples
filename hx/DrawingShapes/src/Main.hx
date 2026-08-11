@@ -5,7 +5,19 @@
 // window and the frame is Lime's own `render` override.
 import flighthq.app.App;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Revision.invalidateNodeLocalTransform;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.shape.Shape.createShape;
+import flighthq.shape.ShapeCommands.appendShapeBeginFill;
+import flighthq.shape.ShapeCommands.appendShapeCircle;
+import flighthq.shape.ShapeCommands.appendShapeCurveTo;
+import flighthq.shape.ShapeCommands.appendShapeEllipse;
+import flighthq.shape.ShapeCommands.appendShapeLineStyle;
+import flighthq.shape.ShapeCommands.appendShapeLineTo;
+import flighthq.shape.ShapeCommands.appendShapeMoveTo;
+import flighthq.shape.ShapeCommands.appendShapeRectangle;
+import flighthq.shape.ShapeCommands.appendShapeRoundRectangle;
 import flighthq.types.DisplayObject;
 import flighthq.types.Shape;
 import lime.app.Application;

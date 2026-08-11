@@ -9,7 +9,8 @@
 // bytes. Every Flight call site downstream is unchanged.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.bitmap.Bitmap.createBitmap;
+import flighthq.image.ImageResourceFrom.createImageResourceFromBitmap;
 import flighthq.types.Bitmap;
 
 class LimeAssets {

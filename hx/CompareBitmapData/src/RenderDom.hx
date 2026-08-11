@@ -1,8 +1,16 @@
 // ts/src/CompareBitmapData: render.dom.ts. html5 only.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.scene2dDom.DomBackground.renderDomBackground;
+import flighthq.scene2dDom.DomBitmapTextureResolver.registerDomBitmapTextureResolver;
+import flighthq.scene2dDom.DomImageTextureResolver.registerDomImageTextureResolver;
+import flighthq.scene2dDom.DomNode2D.renderDomScene2D;
+import flighthq.scene2dDom.DomRenderState.createDomRenderState;
+import flighthq.scene2dDom.DomSprite.defaultDomSpriteRenderer;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.SpriteKind;
 import lime.ui.Window;
 
 class RenderDom {

@@ -8,8 +8,14 @@
 package;
 
 import flighthq.app.App;
+import flighthq.compression.Deflate.registerDeflateDecompressor;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.BoundsRectangle.getNodeHeight;
+import flighthq.node.BoundsRectangle.getNodeWidth;
+import flighthq.node.BoundsRectangle.setNodeHeight;
+import flighthq.node.BoundsRectangle.setNodeWidth;
+import flighthq.node.Traversal.findNodeByName;
+import flighthq.swf.SwfDocument.createScene2DSymbolFromSwf;
 import flighthq.types.DisplayObject;
 import lime.app.Application;
 import lime.graphics.RenderContext;

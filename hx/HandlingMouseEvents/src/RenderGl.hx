@@ -1,8 +1,25 @@
 // ts/src/HandlingMouseEvents: render.webgl.ts.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.renderGl.GlBackground.renderGlBackground;
+import flighthq.renderGl.GlRenderState.createGlRenderState;
+import flighthq.renderGl.GlTextureResolver.registerStandardGlTextureResolvers;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasShapeCommands as defaultGlShapeCommands;
+import flighthq.scene2dCanvas.CanvasShapeRasterizer.createCanvasShapeRasterizer;
+import flighthq.scene2dCanvas.CanvasShapeRegistry.registerCanvasShapeCommands as registerGlShapeCommands;
+import flighthq.scene2dCanvas.CanvasTextureResolver.createCanvasTextureResolvers;
+import flighthq.scene2dGl.GlNode2D.renderGlScene2D;
+import flighthq.scene2dGl.GlShape.defaultGlShapeRenderer;
+import flighthq.scene2dGl.GlShapeRasterizer.registerGlShapeRasterizer;
+import flighthq.scene2dGl.GlSprite.defaultGlSpriteRenderer;
+import flighthq.scene2dGl.GlStandardMaterial.registerGlStandardMaterial;
+import flighthq.scene2dGl.GlTextLabel.defaultGlTextLabelRenderer;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.ShapeKind;
+import flighthq.types.Types.SpriteKind;
+import flighthq.types.Types.TextLabelKind;
 import lime.ui.Window;
 
 class RenderGl {

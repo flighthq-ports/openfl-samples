@@ -5,7 +5,23 @@
 // in rather than an element reference.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.easing.EaseQuadratic.easeOutQuadratic;
+import flighthq.geometry.Rectangle.setRectangle;
+import flighthq.interaction.InteractionManager.captureInteractionPointer;
+import flighthq.interaction.InteractionManager.enableInteractionSignals;
+import flighthq.interaction.InteractionManager.releaseInteractionPointer;
+import flighthq.interaction.NodeInteractionState.setNodeHitTestEnabled;
+import flighthq.node.BoundsRectangle.getNodeLocalBoundsRectangle;
+import flighthq.node.Hierarchy.addNodeChild;
+import flighthq.node.Hierarchy.addNodeChildAt;
+import flighthq.node.Hierarchy.getNodeParent;
+import flighthq.node.Hierarchy.removeNodeChild;
+import flighthq.node.Revision.invalidateNodeRender;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.scene2d.Sprite.createSprite;
+import flighthq.signals.Slot.connectSignal;
+import flighthq.texture.Texture.createTexture;
+import flighthq.tween.Tween.createTween;
 import flighthq.types.DisplayObject;
 
 typedef TileInteractionOptions = {

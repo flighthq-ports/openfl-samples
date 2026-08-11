@@ -5,10 +5,21 @@
 package;
 
 import flighthq.app.App;
+import flighthq.application.Application.createApplication;
+import flighthq.application.Application.stepApplicationLoop;
+import flighthq.compression.Deflate.registerDeflateDecompressor;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.movieclip.MovieClip.playMovieClip;
+import flighthq.movieclip.MovieClip.updateMovieClip;
+import flighthq.node.BoundsRectangle.getNodeHeight;
+import flighthq.node.BoundsRectangle.getNodeWidth;
+import flighthq.node.Revision.invalidateNodeLocalTransform;
+import flighthq.node.Traversal.getNodeChildren;
+import flighthq.signals.Slot.connectSignal;
+import flighthq.swf.SwfDocument.createScene2DFromSwf;
 import flighthq.types.DisplayObject;
 import flighthq.types.MovieClip;
+import flighthq.types.Types.MovieClipKind;
 import lime.app.Application;
 import lime.graphics.RenderContext;
 

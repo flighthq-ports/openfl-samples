@@ -5,8 +5,22 @@
 package;
 
 import flighthq.app.App;
+import flighthq.application.Application.createApplication;
+import flighthq.application.Application.stepApplicationLoop;
+import flighthq.easing.EaseQuadratic.easeOutQuadratic;
 import flighthq.hostLime.LimeApp;
-import flighthq.sdk.Sdk.*;
+import flighthq.node.Hierarchy.addNodeChildAt;
+import flighthq.node.Revision.invalidateNodeLocalTransform;
+import flighthq.scene2d.DisplayContainer.createDisplayObject;
+import flighthq.shape.Shape.createShape;
+import flighthq.shape.ShapeCommands.appendShapeBeginFill;
+import flighthq.shape.ShapeCommands.appendShapeCircle;
+import flighthq.shape.ShapeCommands.appendShapeEndFill;
+import flighthq.signals.Slot.connectSignal;
+import flighthq.tween.Timer.createTweenTimer;
+import flighthq.tween.Tween.createTween;
+import flighthq.tween.TweenManager.createTweenManager;
+import flighthq.tween.UpdateTweens.updateTweens;
 import flighthq.types.DisplayObject;
 import flighthq.types.Shape;
 import lime.app.Application;

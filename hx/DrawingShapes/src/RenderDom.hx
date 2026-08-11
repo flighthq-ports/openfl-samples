@@ -4,8 +4,27 @@
 // neko build does not drag the DOM backend in behind a branch it can never take.
 package;
 
-import flighthq.sdk.Sdk.*;
+import flighthq.render.RenderProxy.prepareScene2DRender;
+import flighthq.render.Renderer.registerRenderer;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasBeginFill;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasCurveTo;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawCircle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawEllipse;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawRectangle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasDrawRoundRectangle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasLineStyle;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasLineTo;
+import flighthq.scene2dCanvas.CanvasShapeCommands.defaultCanvasMoveTo;
+import flighthq.scene2dCanvas.CanvasShapeRasterizer.createCanvasShapeRasterizer;
+import flighthq.scene2dCanvas.CanvasShapeRegistry.registerCanvasShapeCommands;
+import flighthq.scene2dCanvas.CanvasTextureResolver.createCanvasTextureResolvers;
+import flighthq.scene2dDom.DomBackground.renderDomBackground;
+import flighthq.scene2dDom.DomNode2D.renderDomScene2D;
+import flighthq.scene2dDom.DomRenderState.createDomRenderState;
+import flighthq.scene2dDom.DomShape.defaultDomShapeRenderer;
+import flighthq.scene2dDom.DomShapeRasterizer.registerDomShapeRasterizer;
 import flighthq.types.DisplayObject;
+import flighthq.types.Types.ShapeKind;
 import lime.ui.Window;
 
 class RenderDom {
