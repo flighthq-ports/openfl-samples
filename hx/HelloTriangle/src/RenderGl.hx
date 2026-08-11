@@ -49,6 +49,9 @@ class RenderGl {
     lime.graphics.opengl.GL.clearDepthf(1.0);
     lime.graphics.opengl.GL.clear(lime.graphics.opengl.GL.DEPTH_BUFFER_BIT);
     drawGlScene3D(state, scene, camera, lights);
+    // Scene3D leaves depth testing enabled. Flight's fullscreen presentation pass does not reset
+    // it, so the final quad is rejected by the default framebuffer's depth buffer on native GL.
+    lime.graphics.opengl.GL.disable(lime.graphics.opengl.GL.DEPTH_TEST);
     endGlRenderEffectPipeline(state, pipeline, []);
   }
 }
