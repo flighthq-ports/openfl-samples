@@ -12,6 +12,7 @@ package;
 
 import flighthq.app.App;
 import flighthq.application.Application.createApplication;
+import flighthq.application.Application.startApplicationLoop;
 import flighthq.application.Application.stepApplicationLoop;
 import flighthq.hostLime.LimeApp;
 import flighthq.node.Hierarchy.addNodeChild;
@@ -40,6 +41,7 @@ import flighthq.shape.ShapeCommands.appendShapeLineStyle;
 import flighthq.shape.ShapeCommands.appendShapeLineTo;
 import flighthq.shape.ShapeCommands.appendShapeMoveTo;
 import flighthq.shape.ShapeCommands.appendShapeRectangle;
+import flighthq.signals.Signal.createSignal;
 import flighthq.signals.Slot.connectSignal;
 import flighthq.types.DisplayObject;
 import flighthq.types.Shape;
