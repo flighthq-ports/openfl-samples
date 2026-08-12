@@ -42,10 +42,10 @@ function selectRenderer(renderer?: string): Plugin {
 }
 
 /**
- * Every page gets a <base href> so the relative URLs in sample code resolve against the site root
- * rather than the page's own depth. Samples live at /<sample>/ and their variants a level deeper at
- * /<sample>/<backend>/, and on GitHub Pages the whole site hangs off /<repo>/ -- one base tag makes
- * `images/openfl.png` correct in all of those without the samples knowing where they are deployed.
+ * Every page gets a <base href> so relative URLs resolve against the site root rather than the
+ * page's own depth, plus the shared Flight favicon. Samples live at /<sample>/ and their variants a
+ * level deeper at /<sample>/<backend>/, and on GitHub Pages the whole site hangs off /<repo>/ -- one
+ * base tag makes both `images/openfl.png` and `favicon.svg` correct everywhere.
  */
 function injectBase(sitePath: string): Plugin {
   return {
@@ -59,7 +59,10 @@ function injectBase(sitePath: string): Plugin {
         // the rewrite matches nothing and is a no-op.
         const dir = sitePath + ctx.path.replace(/^\//, '').replace(/index\.html$/, '');
         const anchored = html.replace(/src="\.\/([^"]+)"/g, `src="${dir}$1"`);
-        return anchored.replace('<head>', `<head>\n    <base href="${sitePath}" />`);
+        return anchored.replace(
+          '<head>',
+          `<head>\n    <base href="${sitePath}" />\n    <link rel="icon" type="image/svg+xml" href="favicon.svg" />`,
+        );
       },
     },
   };
@@ -152,6 +155,7 @@ export default defineConfig(() => {
   // Vite types this as `string | false`; a bare ternary widens to boolean and fails to match.
   // Measurement builds skip the asset copy too -- `npm run sizes` runs 64 of them and only reads
   // the emitted JS, so copying 11 MB each time is pure waste.
+  // Renderer variants share the default build's root assets, including favicon.svg.
   const publicDir: string | false = variant || single ? false : resolve(here, '../assets');
   // The gallery only belongs in the default build; variants are just the samples.
   const input = single || variant ? entries : { index: resolve(srcDir, 'index.html'), ...entries };
