@@ -31,6 +31,7 @@ export const state = await createWgpuRenderState(canvas, {
   sceneGraphSyncPolicy: 'requiresInvalidation',
   backgroundColor: 0xffffffff,
   imageSmoothingEnabled: false,
+  powerPreference: 'low-power'
 });
 const resolvers = createCanvasTextureResolvers();
 registerCanvasImageTextureResolver(resolvers);

@@ -34,6 +34,7 @@ export const state = await createWgpuRenderState(canvas, {
   pixelRatio,
   backgroundColor: 0xffffffff,
   sceneGraphSyncPolicy: 'requiresInvalidation',
+  powerPreference: 'low-power'
 });
 registerWgpuImageTextureResolver(state);
 registerRenderer(state, SpriteKind, defaultWgpuSpriteRenderer);

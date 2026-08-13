@@ -25,6 +25,7 @@ document.body.style.margin = '0';
 const state = await createWgpuRenderState(canvas, {
   backgroundColor: 0xffffffff,
   pixelRatio,
+  powerPreference: 'low-power'
 });
 
 registerWgpuUnlitMaterial(state);
