@@ -6,6 +6,26 @@
     "moduleResolution": "bundler",
     "types": ["vite/client", "node"],
 
+    // package.json declares @flighthq/sdk and nothing else on purpose -- every other @flighthq
+    // package a sample touches (scene3d, effects-gl) is one the SDK already depends on, and
+    // pinning it a second time here is how the two drift apart. npm does not hoist those to the
+    // top-level node_modules, so name them where they actually live: top level first for anything
+    // that does hoist, then the SDK's own tree. vite.config.ts tells Rollup the same thing.
+    "paths": {
+      "@flighthq/*": [
+        "./node_modules/@flighthq/*",
+        "./node_modules/@flighthq/sdk/node_modules/@flighthq/*"
+      ],
+      // A subpath import lands past the package root, so the package's own exports map never gets
+      // a say and `effects-gl/contract` would look for a file that only exists as dist/contract.
+      // The deep opt-in entries are the reason a sample reaches for a subpath at all -- e.g.
+      // applyCustomShaderEffectToGl is in effects-gl/contract and deliberately not in its index.
+      "@flighthq/effects-gl/*": [
+        "./node_modules/@flighthq/effects-gl/dist/*",
+        "./node_modules/@flighthq/sdk/node_modules/@flighthq/effects-gl/dist/*"
+      ]
+    },
+
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,

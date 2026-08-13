@@ -1,4 +1,5 @@
 import { cpSync, readdirSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
@@ -21,6 +22,33 @@ export function listSamples(): string[] {
 /** A sample supports a backend iff the file exists — nothing declares it anywhere else. */
 export function hasRenderer(sample: string, renderer: string): boolean {
   return existsSync(resolve(srcDir, sample, `render.${renderer}.ts`));
+}
+
+/**
+ * package.json declares @flighthq/sdk and nothing else: every other @flighthq package a sample
+ * imports (scene3d, effects-gl) is one the SDK already depends on, and pinning it a second time
+ * here is how the two drift apart. npm keeps those inside the SDK's own node_modules rather than
+ * hoisting them, so a sample's bare import has nothing to walk up to — resolve it from the SDK
+ * instead. This runs after vite:resolve, so it only sees what normal resolution could not find,
+ * and it goes through Node so each package's exports map still picks the entry (the deep opt-in
+ * ones matter: applyCustomShaderEffectToGl exists in effects-gl/contract, not in its index).
+ * tsconfig.json says the same thing to tsc via `paths`.
+ */
+function resolveFromSdk(): Plugin {
+  // The path need not exist; require() resolution walks up from its directory, which puts the
+  // SDK's own node_modules first.
+  const fromSdk = createRequire(resolve(here, 'node_modules/@flighthq/sdk/index.js'));
+  return {
+    name: 'flight-sdk-packages',
+    resolveId(source) {
+      if (!source.startsWith('@flighthq/')) return null;
+      try {
+        return fromSdk.resolve(source);
+      } catch {
+        return null;
+      }
+    },
+  };
 }
 
 /**
@@ -171,6 +199,7 @@ export default defineConfig(() => {
     plugins: [
       injectBase(sitePath),
       selectRenderer(renderer),
+      resolveFromSdk(),
       explainVariantsInDev(),
       copyThumbs(),
       copySizes(),
