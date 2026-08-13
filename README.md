@@ -42,7 +42,8 @@ display list is sitting there as real elements rather than a canvas.
 
 Variants only exist once built. In dev the server runs one backend at a time, so use
 `RENDERER=canvas npm run dev`; visiting a variant URL there explains as much rather than silently
-serving the gallery.
+serving the gallery. WebGPU is named `webgpu` in renderer files and URLs; `wgpu` is also accepted as
+a shorthand in `RENDERER`.
 
 Coverage is uneven, and every gap is a backend boundary rather than an unfinished port. Canvas and
 DOM cannot express Stage3D content, so `hello-triangle` and the `stage3d-*` samples are GPU-only,

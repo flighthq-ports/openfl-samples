@@ -24,6 +24,11 @@ export function hasRenderer(sample: string, renderer: string): boolean {
   return existsSync(resolve(srcDir, sample, `render.${renderer}.ts`));
 }
 
+/** Accept the SDK's shorter WGPU spelling while keeping published backend URLs canonical. */
+function normalizeRenderer(renderer?: string): string | undefined {
+  return renderer === 'wgpu' ? 'webgpu' : renderer;
+}
+
 /**
  * package.json declares @flighthq/sdk and nothing else: every other @flighthq package a sample
  * imports (scene3d, effects-gl) is one the SDK already depends on, and pinning it a second time
@@ -125,7 +130,7 @@ function copySizes(): Plugin {
  * would otherwise fall through to Vite's HTML fallback and quietly re-serve the gallery. Say what
  * is actually going on instead.
  */
-function explainVariantsInDev(): Plugin {
+function explainVariantsInDev(renderer?: string): Plugin {
   return {
     name: 'flight-explain-variants',
     apply: 'serve',
@@ -136,6 +141,13 @@ function explainVariantsInDev(): Plugin {
         if (!match) return next();
         const [, sample, backend] = match;
         if (!hasRenderer(sample, backend)) return next();
+        // Gallery chips retain their production URLs in dev. If this is the backend the server is
+        // already running, make that chip useful by sending it to the sample's live dev URL.
+        if (backend === renderer) {
+          res.statusCode = 302;
+          res.setHeader('location', `/${sample}/`);
+          return res.end();
+        }
         res.statusCode = 200;
         res.setHeader('content-type', 'text/html; charset=utf-8');
         res.end(
@@ -163,7 +175,7 @@ export default defineConfig(({ command }) => {
   // BASE_PATH is set by the publish workflow; locally it stays '/'.
   const sitePath = process.env.BASE_PATH ?? '/';
 
-  const renderer = process.env.RENDERER;
+  const renderer = normalizeRenderer(process.env.RENDERER);
 
   // Building one sample alone is what makes a per-sample bundle size meaningful; with every entry
   // in the graph, Rollup shares chunks across samples and the total describes the gallery rather
@@ -205,7 +217,7 @@ export default defineConfig(({ command }) => {
       injectBase(sitePath),
       selectRenderer(renderer),
       resolveFromSdk(),
-      explainVariantsInDev(),
+      explainVariantsInDev(renderer),
       copyThumbs(),
       copySizes(),
     ],
