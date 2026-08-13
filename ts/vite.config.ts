@@ -158,7 +158,7 @@ function explainVariantsInDev(): Plugin {
   };
 }
 
-export default defineConfig(() => {
+export default defineConfig(({ command }) => {
   // GitHub Pages serves a project site from /<repo>/, so the deployed base is not the domain root.
   // BASE_PATH is set by the publish workflow; locally it stays '/'.
   const sitePath = process.env.BASE_PATH ?? '/';
@@ -192,7 +192,11 @@ export default defineConfig(() => {
     // src/ is the web root, so a sample is served at /<name>/ rather than /src/<name>/ — the
     // directory layout should not show up in the URL a visitor sees.
     root: srcDir,
-    base: variant ? `${sitePath}${renderer}/` : sitePath,
+    // A renderer build keeps its chunks under dist/<renderer>/ even after build-renderers moves
+    // each HTML page to dist/<sample>/<renderer>/. The prefix therefore belongs to production
+    // artifact URLs only. In dev, adding it makes the documented /<sample>/ URL 404 and forces an
+    // unexpected /<renderer>/<sample>/ URL even though selectRenderer already chooses the backend.
+    base: variant && command === 'build' ? `${sitePath}${renderer}/` : sitePath,
     // Assets are referenced by root-absolute URL, so variant builds share the single copy emitted
     // by the default build instead of duplicating 11 MB four times over.
     publicDir,
