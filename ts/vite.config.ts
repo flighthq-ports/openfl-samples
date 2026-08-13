@@ -180,11 +180,12 @@ export default defineConfig(({ command }) => {
   if (single) names = names.filter((s) => s === single);
 
   const entries = Object.fromEntries(names.map((s) => [s, resolve(srcDir, s, 'index.html')]));
-  // Vite types this as `string | false`; a bare ternary widens to boolean and fails to match.
-  // Measurement builds skip the asset copy too -- `npm run sizes` runs 64 of them and only reads
-  // the emitted JS, so copying 11 MB each time is pure waste.
-  // Renderer variants share the default build's root assets, including favicon.svg.
-  const publicDir: string | false = variant || single ? false : resolve(here, '../assets');
+  // Measurement builds skip the asset copy -- `npm run sizes` runs 64 of them and only reads the
+  // emitted JS, so copying 11 MB each time is pure waste. Renderer builds likewise share the
+  // default production build's root assets, including favicon.svg. Neither optimization applies
+  // in dev: there is no default build to share from, so the server must mount the public directory.
+  const skipPublicAssets = command === 'build' && (variant || Boolean(single));
+  const publicDir: string | false = skipPublicAssets ? false : resolve(here, '../assets');
   // The gallery only belongs in the default build; variants are just the samples.
   const input = single || variant ? entries : { index: resolve(srcDir, 'index.html'), ...entries };
 
