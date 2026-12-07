@@ -13,3 +13,6 @@ ts/src/sizes.json
 
 # Lime build output for the Haxe sample projects
 hx/*/bin/
+
+# Cargo build output for the Rust samples
+rs/target/

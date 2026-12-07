@@ -1,0 +1,11 @@
+[package]
+name = "nyan-cat"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+flight-sdk.workspace = true
+stage.workspace = true
+pollster.workspace = true

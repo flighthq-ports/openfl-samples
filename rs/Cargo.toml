@@ -1,0 +1,30 @@
+[workspace]
+members = ["stage", "bunnymark", "displaying-a-bitmap", "nyan-cat", "pirate-pig"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# One pinned Flight commit for every sample. The SDK is on crates.io but the `flight-host-*` crates
+# (window, codecs, fonts, audio) are not yet, and the two sources cannot be mixed: Cargo would treat
+# them as different crates with incompatible types. When the hosts publish, replace these with versions.
+[workspace.dependencies]
+flight-sdk = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2", default-features = false, features = ["wgpu"] }
+flight-host-winit = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2" }
+flight-host-headless = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2" }
+flight-host-image-codecs = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2" }
+flight-host-text = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2" }
+flight-host-audio-codecs = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2" }
+flight-host-sdl = { git = "https://github.com/flighthq/flight", rev = "3997ceb3c3e067eb2638cb8e538903a398ec1df2", features = ["audio"] }
+fastrand = "2"
+pollster = "0.4"
+stage = { path = "stage" }
+wgpu = { version = "30.0.1", default-features = false }
+
+# Unoptimized per-node work makes the samples unusably slow; keep debug info for our own crates only.
+[profile.dev.package."*"]
+opt-level = 2
+debug = false

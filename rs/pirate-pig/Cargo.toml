@@ -1,0 +1,18 @@
+[package]
+name = "pirate-pig"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Plays through SDL, which is built from source: needs CMake and a C compiler.
+sound = ["dep:flight-host-audio-codecs", "dep:flight-host-sdl"]
+
+[dependencies]
+fastrand.workspace = true
+flight-sdk.workspace = true
+flight-host-text.workspace = true
+flight-host-audio-codecs = { workspace = true, optional = true }
+flight-host-sdl = { workspace = true, optional = true }
+stage.workspace = true
