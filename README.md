@@ -29,6 +29,11 @@ a standalone project.
 Thumbnails and sizes are optional. They are gitignored and the gallery picks them up at view time,
 so a plain clone renders fine without them and a published build is richer for having them.
 
+## Other languages
+
+[`hx/`](hx/README.md) runs the samples on Haxe and Lime. [`rs/`](rs/README.md) runs four of them
+natively in Rust.
+
 ## Backends
 
 A sample hard-codes its renderer — `render.ts` re-exports exactly one `render.<backend>.ts` — and
